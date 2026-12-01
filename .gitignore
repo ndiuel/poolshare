@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+.scratch
+.openchamber
+*.log
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage
+.vite
+onchain/target
+onchain/.anchor
+onchain/test-ledger
+onchain/node_modules

@@ -1,0 +1,804 @@
+{
+  "address": "2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa",
+  "metadata": {
+    "name": "poolshare",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "create_pool",
+      "discriminator": [
+        233,
+        146,
+        209,
+        142,
+        207,
+        104,
+        64,
+        188
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "pool_id",
+          "type": "u64"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "entry_fee",
+          "type": "u64"
+        },
+        {
+          "name": "max_participants",
+          "type": "u16"
+        },
+        {
+          "name": "entry_deadline",
+          "type": "i64"
+        },
+        {
+          "name": "legs",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "LegInput"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "join_pool",
+      "discriminator": [
+        14,
+        65,
+        62,
+        16,
+        116,
+        17,
+        195,
+        107
+      ],
+      "accounts": [
+        {
+          "name": "participant",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "entry",
+          "writable": true
+        },
+        {
+          "name": "participant_token_account",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "picks",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "lock_pool",
+      "discriminator": [
+        154,
+        202,
+        217,
+        175,
+        178,
+        161,
+        30,
+        152
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "record_outcome",
+      "discriminator": [
+        130,
+        121,
+        6,
+        102,
+        151,
+        160,
+        252,
+        6
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "market"
+        }
+      ],
+      "args": [
+        {
+          "name": "leg_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "finalize_tickets",
+      "discriminator": [
+        208,
+        183,
+        10,
+        42,
+        216,
+        233,
+        28,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "claimer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "claimer_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_pool",
+      "discriminator": [
+        211,
+        11,
+        27,
+        100,
+        252,
+        115,
+        57,
+        77
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "creator",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund_stale",
+      "discriminator": [
+        7,
+        154,
+        200,
+        33,
+        10,
+        183,
+        0,
+        95
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    },
+    {
+      "name": "Ticket",
+      "discriminator": [
+        41,
+        228,
+        24,
+        165,
+        78,
+        90,
+        235,
+        200
+      ]
+    },
+    {
+      "name": "EntryMarker",
+      "discriminator": [
+        88,
+        182,
+        74,
+        135,
+        253,
+        146,
+        202,
+        54
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "LegInput",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolLeg",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_id",
+            "type": "u64"
+          },
+          {
+            "name": "collateral_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry_fee",
+            "type": "u64"
+          },
+          {
+            "name": "max_participants",
+            "type": "u16"
+          },
+          {
+            "name": "entry_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "leg_count",
+            "type": "u8"
+          },
+          {
+            "name": "ticket_count",
+            "type": "u32"
+          },
+          {
+            "name": "resolved_legs",
+            "type": "u8"
+          },
+          {
+            "name": "winner_count",
+            "type": "u32"
+          },
+          {
+            "name": "finalized_tickets",
+            "type": "u32"
+          },
+          {
+            "name": "claimed_count",
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "cancelled",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "description",
+            "type": {
+              "array": [
+                "u8",
+                200
+              ]
+            }
+          },
+          {
+            "name": "legs",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "PoolLeg"
+                  }
+                },
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "entry_amount",
+            "type": "u64"
+          },
+          {
+            "name": "picks",
+            "type": "u32"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          },
+          {
+            "name": "finalized",
+            "type": "bool"
+          },
+          {
+            "name": "is_winner",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EntryMarker",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidName",
+      "msg": "Pool name must be 1 to 64 bytes"
+    },
+    {
+      "code": 6001,
+      "name": "DescriptionTooLong",
+      "msg": "Description must be 200 bytes or fewer"
+    },
+    {
+      "code": 6002,
+      "name": "EntryFeeZero",
+      "msg": "Entry fee must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidParticipantRange",
+      "msg": "Participants must be between 2 and 100"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidLegCount",
+      "msg": "A pool must have between 2 and 8 legs"
+    },
+    {
+      "code": 6005,
+      "name": "EntryDeadlineTooSoon",
+      "msg": "Entry deadline must be more than 60 seconds in the future"
+    },
+    {
+      "code": 6006,
+      "name": "EntryDeadlineAfterLegEnd",
+      "msg": "Entry deadline must be at or before the earliest leg end"
+    },
+    {
+      "code": 6007,
+      "name": "DuplicateMarket",
+      "msg": "The same market cannot appear twice"
+    },
+    {
+      "code": 6008,
+      "name": "MarketAccountCountMismatch",
+      "msg": "One market account is required per leg, in leg order"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidMarketOwner",
+      "msg": "Market account is not owned by the PREDICT program"
+    },
+    {
+      "code": 6010,
+      "name": "MarketMismatch",
+      "msg": "Market account does not match the declared market"
+    },
+    {
+      "code": 6011,
+      "name": "MarketIdMismatch",
+      "msg": "Market id does not match the declared market id"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidMarketAccount",
+      "msg": "Market account data is truncated or malformed"
+    },
+    {
+      "code": 6013,
+      "name": "MarketAlreadyResolved",
+      "msg": "Market is already resolved"
+    },
+    {
+      "code": 6014,
+      "name": "MarketEndsTooSoon",
+      "msg": "Market ends too soon to create a pool"
+    },
+    {
+      "code": 6015,
+      "name": "CreatorControlsMarket",
+      "msg": "Pool creator controls this market's resolution"
+    },
+    {
+      "code": 6016,
+      "name": "PoolNotOpen",
+      "msg": "Pool is not open"
+    },
+    {
+      "code": 6017,
+      "name": "EntryClosed",
+      "msg": "Pool entry deadline has passed"
+    },
+    {
+      "code": 6018,
+      "name": "PoolFull",
+      "msg": "Pool is full"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidPicks",
+      "msg": "Picks contain bits outside the pool's legs"
+    },
+    {
+      "code": 6020,
+      "name": "TicketCountOverflow",
+      "msg": "Ticket count overflow"
+    },
+    {
+      "code": 6021,
+      "name": "PoolTerminal",
+      "msg": "Pool is in a terminal state"
+    },
+    {
+      "code": 6022,
+      "name": "PoolCancelled",
+      "msg": "Pool is cancelled"
+    },
+    {
+      "code": 6023,
+      "name": "LegIndexOutOfRange",
+      "msg": "Leg index is out of range"
+    },
+    {
+      "code": 6024,
+      "name": "OutcomeAlreadyRecorded",
+      "msg": "Leg outcome has already been recorded"
+    },
+    {
+      "code": 6025,
+      "name": "MarketNotEnded",
+      "msg": "Market has not reached its end time"
+    },
+    {
+      "code": 6026,
+      "name": "MarketNotResolved",
+      "msg": "Market is not resolved"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidWinningSide",
+      "msg": "Market winning side is invalid"
+    },
+    {
+      "code": 6028,
+      "name": "LegsNotResolved",
+      "msg": "Not all legs are resolved"
+    },
+    {
+      "code": 6029,
+      "name": "AllLegsResolved",
+      "msg": "All legs are resolved; finalize the pool instead of refunding"
+    },
+    {
+      "code": 6030,
+      "name": "TooManyTicketsInBatch",
+      "msg": "At most 10 tickets can be finalized per call"
+    },
+    {
+      "code": 6031,
+      "name": "TicketWrongPool",
+      "msg": "Ticket does not belong to this pool"
+    },
+    {
+      "code": 6032,
+      "name": "TicketIndexOutOfRange",
+      "msg": "Ticket index is out of range"
+    },
+    {
+      "code": 6033,
+      "name": "InvalidTicket",
+      "msg": "Ticket account is invalid"
+    },
+    {
+      "code": 6034,
+      "name": "FinalizedExceedsTicketCount",
+      "msg": "Finalized ticket count would exceed ticket count"
+    },
+    {
+      "code": 6035,
+      "name": "WinnerCountOverflow",
+      "msg": "Winner count overflow"
+    },
+    {
+      "code": 6036,
+      "name": "PoolNotClaimable",
+      "msg": "Pool is not claimable"
+    },
+    {
+      "code": 6037,
+      "name": "TicketAlreadyClaimed",
+      "msg": "Ticket already claimed"
+    },
+    {
+      "code": 6038,
+      "name": "TicketNotWinner",
+      "msg": "Ticket did not match every resolved leg"
+    },
+    {
+      "code": 6039,
+      "name": "TicketNotOwned",
+      "msg": "Ticket does not belong to the claimer"
+    },
+    {
+      "code": 6040,
+      "name": "NoClaimers",
+      "msg": "No claims are available"
+    },
+    {
+      "code": 6041,
+      "name": "AllClaimsPaid",
+      "msg": "All claims have been paid"
+    },
+    {
+      "code": 6042,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6043,
+      "name": "ZeroPayout",
+      "msg": "Payout would be zero"
+    },
+    {
+      "code": 6044,
+      "name": "InsufficientVault",
+      "msg": "Vault balance is insufficient for the next payout"
+    },
+    {
+      "code": 6045,
+      "name": "PoolNotLockable",
+      "msg": "Pool cannot be locked until the deadline passes or it fills"
+    },
+    {
+      "code": 6046,
+      "name": "PoolAlreadyCancelled",
+      "msg": "Pool is already cancelled"
+    },
+    {
+      "code": 6047,
+      "name": "NotStale",
+      "msg": "Pool is not stale yet"
+    },
+    {
+      "code": 6048,
+      "name": "Unauthorized",
+      "msg": "Signer is not the pool creator"
+    },
+    {
+      "code": 6049,
+      "name": "InvalidWinnerCount",
+      "msg": "More winners than tickets"
+    }
+  ]
+}

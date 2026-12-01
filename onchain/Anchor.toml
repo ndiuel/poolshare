@@ -1,0 +1,16 @@
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+poolshare = "2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa"
+
+[programs.devnet]
+poolshare = "2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa"
+
+[registry]
+url = "https://anchor.projectserum.com"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"

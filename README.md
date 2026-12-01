@@ -1,0 +1,198 @@
+# PoolShare
+
+**Pick every outcome. Share the pool.**
+
+PoolShare is a social prediction pool for Solana. A pool is a parlay of 2–8 binary
+prediction markets. Every participant pays one fixed entry fee and calls YES or NO on
+every leg. Tickets that call **all** legs correctly split the entire pot equally. If
+nobody is perfect, every entry is refunded in full. No platform fee, no house edge, no
+odds, no leverage.
+
+Built for the **Solana Perps & Prediction Markets** hackathon.
+
+---
+
+## What works today
+
+| Area | Status |
+|---|---|
+| Settlement core (integer money, ticket evaluation, equal split, refunds, dust sweep) | **Done**, 47 unit tests |
+| Product UI (Discover, Create, Pool, Join, My Pools, Results, Rules) | **Done**, responsive |
+| Demo mode with 8 seeded scenarios (one winner, split, no winner, resolving, full, locked, cancelled) | **Done** |
+| Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (182 markets at time of writing) |
+| Wallet connect (Phantom), demo identity fallback | **Done** |
+| OrbitFlare JSON-RPC via a server-side proxy (key never in the bundle) | **Done** |
+| Anchor escrow program (`onchain/`) | **Compiles to SBF** (311 KB), 18 Rust tests, IDL validated byte-for-byte |
+| Devnet deployment | Blocked on devnet SOL for rent (~2.2 SOL) |
+| On-chain create/join/finalize/claim wired into the UI | **Next**, behind `VITE_POOLSHARE_PROGRAM_ID` |
+
+The app is honest about the boundary: the demo bar says when escrow is simulated, and
+the pool cards say `Demo escrow`. Nothing pretends a local mutation is a transaction.
+
+---
+
+## Why it belongs on Solana
+
+- **Escrow without a custodian.** Entry fees sit in a program-owned PDA vault, not in a
+  developer wallet. Settlement is permissionless.
+- **Cheap, fast tickets.** A pick'em pool is a consumer product; a $1 entry only works
+  when the transaction costs cents.
+- **Composable markets.** The legs are real prediction markets. PoolShare does not
+  recreate market mechanics; it composes them.
+- **Transparent outcomes.** Results are read from the venue's on-chain market account,
+  not typed in by an administrator.
+
+---
+
+## The rules, precisely
+
+```
+if perfect_tickets > 0:  payout = total_pool / perfect_tickets   (remainder to the last claimer)
+if perfect_tickets == 0: payout = entry_fee                       (every entry refunded)
+```
+
+Money is `bigint` base units end to end. No floating point touches a balance. The final
+claim sweeps integer-division dust, so the sum of all payouts equals the vault exactly.
+
+Lifecycle: `OPEN → LOCKED → RESOLVING → SETTLED`, plus `CANCELLED`. Terminal states never
+reopen. Status is derived from the clock, entries and resolved legs, not trusted from a
+mutable field.
+
+Guards:
+
+- one ticket per wallet per pool (PDA marker),
+- entry closes before the earliest leg ends,
+- a creator may not include a market they are allowed to resolve,
+- picks are immutable once submitted,
+- no admin instruction can set an outcome or move funds.
+
+---
+
+## Trust model (read this before judging the word “trustless”)
+
+PREDICT resolves its markets with a **single authority key**. There is no oracle yet.
+PoolShare verifies outcomes by reading the PREDICT market account directly:
+
+- account owner is the PREDICT program,
+- account key and market id match the leg declared at pool creation,
+- `resolved == true`,
+- `winning_side` is 1 (YES) or 2 (NO).
+
+No frontend or administrator can inject a result. But PoolShare **inherits PREDICT's
+resolution assumption**; it neither adds nor removes trust. We do not call this
+trustless, and the program is unaudited. The path to removing that assumption is an
+oracle adapter plus a dispute window, which is future work.
+
+A second guard matters: because the PREDICT market creator resolves, a PoolShare creator
+could otherwise create and rig their own legs. Pool creation rejects any market whose
+authority is the pool creator.
+
+---
+
+## Live venue integration
+
+`src/protocol/predict.ts` reads the PREDICT pm-AMM program on devnet:
+
+```
+Program   GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y
+Collateral 3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ (mUSDC, 6 decimals)
+```
+
+Probabilities are computed the way the swap path does it: reserves are rescaled from
+`lastAccrualTs` to now using `L_eff = L_0 · sqrt(T − t)`, then
+`P(YES) = Φ((y − x) / L_eff)`. Stored reserves alone over-promise on an idle market.
+
+The free OrbitFlare plan aborts large `getProgramAccounts` scans, so market **discovery**
+uses a dedicated endpoint (public devnet by default) while balances, account reads and
+transaction sends go through OrbitFlare. Set `VITE_DISCOVERY_RPC` to move discovery too.
+
+---
+
+## Running it
+
+```bash
+npm install
+cp .env.example .env.local   # optional; public devnet works with no env
+npm run dev                  # http://localhost:5173 (also binds 0.0.0.0)
+```
+
+```bash
+npm test                     # 47 settlement/core tests
+npm run typecheck
+npm run build
+```
+
+Environment (`.env.local`, gitignored):
+
+```bash
+VITE_RPC_URL=https://ny.rpc.orbitflare.com
+ORBIT_API_KEY=...            # server-only license key, no VITE_ prefix
+VITE_DISCOVERY_RPC=...       # optional, defaults to public devnet
+VITE_POOLSHARE_PROGRAM_ID=   # set after the escrow program is deployed
+```
+
+The browser calls `/api/rpc`. Locally a Vite middleware proxies it; in production
+`api/rpc.js` (Vercel) does the same, injecting the license key server-side. This keeps
+the key out of the client bundle and avoids the endpoint's missing CORS headers.
+
+---
+
+## Architecture
+
+```
+src/core/           pure domain: money, bitmap, settlement, lifecycle, validation (+ tests)
+src/protocol/       venue adapters: PREDICT reads + market state math
+src/data/           demo repository (localStorage), seeded scenarios, derived pool views
+src/components/     design system and pool/ticket/market components
+src/pages/          Discover, Create, Pool, Join, My Pools, Results, Rules
+src/wallet/         Phantom adapter, active-wallet identity
+onchain/            Anchor escrow program (Rust), spec, README
+api/rpc.js          server-side OrbitFlare proxy
+```
+
+State: TanStack Query for venue reads, Zustand for the demo repository and settings.
+Money is never a `number`.
+
+---
+
+## The escrow program
+
+`onchain/programs/poolshare` implements:
+
+- `create_pool` — validates legs against the PREDICT accounts, stores the vault PDA,
+- `join_pool` — transfers the entry fee, writes an immutable bitmap ticket,
+- `lock_pool` / `cancel_pool` / `refund_stale`,
+- `record_outcome` — permissionless, reads `resolved` + `winning_side` from the PREDICT
+  account,
+- `finalize_tickets` — batched, permissionless winner count,
+- `claim` — equal split, refunds, final-claimer dust sweep.
+
+See `onchain/README.md` for account layouts, offsets and deploy steps. The generated
+IDL is at `onchain/idl/poolshare.json`; `scripts/validate-idl.cjs` checks it against the
+Rust sizes (Pool 1071, Ticket 100, EntryMarker 73 bytes). Program id:
+`2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` (pending devnet deploy).
+
+---
+
+## Known limitations
+
+- On-chain escrow is not yet wired to the UI; pools currently run on the labelled demo
+  repository. The program source is complete and is being compiled/deployed.
+- PREDICT resolution is authority-controlled (above).
+- The escrow program is unaudited.
+- Demo pools are fixtures; live markets are real. The UI states which is which.
+- The free RPC tier is rate-limited; the app batches reads and polls slowly.
+
+---
+
+## Tests
+
+```
+src/core/*.test.ts   47 passing
+onchain/.../settlement.rs   Rust unit tests for bitmap scoring and payout math
+onchain/.../predict.rs      Rust unit tests for the PREDICT byte parser
+```
+
+The settlement tests cover: exact decimal parsing, rejection of excess precision,
+bitmap round-trips, all-or-nothing tickets, equal splits, division dust, no-winner
+refunds, conservation of the vault, lifecycle transitions and pool validation.

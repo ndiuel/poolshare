@@ -1,0 +1,12 @@
+{
+  "name": "poolshare-onchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Anchor program for PoolShare prediction pools",
+  "scripts": {
+    "build": "anchor build",
+    "deploy:devnet": "anchor deploy --provider.cluster devnet",
+    "test": "cargo test --manifest-path programs/poolshare/Cargo.toml",
+    "test:unit": "cargo test --manifest-path programs/poolshare/Cargo.toml --lib"
+  }
+}
