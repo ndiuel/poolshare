@@ -399,40 +399,54 @@ export async function createChainPool(
   const pool = poolPda(wallet.publicKey, poolId);
   const vault = getAssociatedTokenAddressSync(USDC_MINT, pool, true);
 
-  await program.methods
-    .createPool(
-      poolId,
-      input.name,
-      input.description,
-      new BN(input.entryFee.toString()),
-      input.maxParticipants,
-      new BN(input.entryDeadline),
-      input.markets.map((market) => ({
-        market: new PublicKey(market.address),
-        marketId: new BN(market.id),
-      })),
-    )
-    .accounts({
-      creator: wallet.publicKey,
-      config: configPda(),
-      creatorPass: creatorPassPda(wallet.publicKey),
-      collateralMint: USDC_MINT,
-      creatorTokenAccount: creatorAta,
-      pool,
-      vault,
-      tokenProgram: TOKEN_PROGRAM_ID,
-      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-      systemProgram: SystemProgram.programId,
-    })
-    .remainingAccounts(
-      input.markets.map((market) => ({
-        pubkey: new PublicKey(market.address),
-        isWritable: false,
-        isSigner: false,
-      })),
-    )
-    .preInstructions([computeIx(600_000), idempotentAta(wallet.publicKey, wallet.publicKey)])
-    .rpc();
+  let confirmed = false;
+  try {
+    await program.methods
+      .createPool(
+        poolId,
+        input.name,
+        input.description,
+        new BN(input.entryFee.toString()),
+        input.maxParticipants,
+        new BN(input.entryDeadline),
+        input.markets.map((market) => ({
+          market: new PublicKey(market.address),
+          marketId: new BN(market.id),
+        })),
+      )
+      .accounts({
+        creator: wallet.publicKey,
+        config: configPda(),
+        creatorPass: creatorPassPda(wallet.publicKey),
+        collateralMint: USDC_MINT,
+        creatorTokenAccount: creatorAta,
+        pool,
+        vault,
+        tokenProgram: TOKEN_PROGRAM_ID,
+        associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+        systemProgram: SystemProgram.programId,
+      })
+      .remainingAccounts(
+        input.markets.map((market) => ({
+          pubkey: new PublicKey(market.address),
+          isWritable: false,
+          isSigner: false,
+        })),
+      )
+      .preInstructions([computeIx(600_000), idempotentAta(wallet.publicKey, wallet.publicKey)])
+      .rpc();
+    confirmed = true;
+  } catch (error) {
+    // The transaction can land after the confirmation timeout. The pool PDA is
+    // deterministic, so treat its existence as success instead of asking the
+    // creator to retry and accidentally create a second pool.
+    for (let attempt = 0; attempt < 6 && !confirmed; attempt += 1) {
+      const info = await connection.getAccountInfo(pool, 'confirmed').catch(() => null);
+      if (info) confirmed = true;
+      else await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    if (!confirmed) throw error;
+  }
 
   return pool.toBase58();
 }

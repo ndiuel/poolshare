@@ -32,6 +32,9 @@ function errorMessage(error: unknown): string {
   if (/recent blockhash|blockhash not found/i.test(message)) {
     return 'Could not get a recent blockhash. Make sure your wallet is on the same network and retry.';
   }
+  if (/not confirmed in/i.test(message)) {
+    return 'Transaction sent but confirmation timed out. Check My pools before retrying.';
+  }
   return message;
 }
 
