@@ -22,13 +22,17 @@ export type ActionResult =
   | { ok: false; error: string };
 
 function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message.slice(0, 220);
-  const candidate = error as { message?: string; logs?: string[] };
-  if (candidate?.message) return String(candidate.message).slice(0, 220);
-  if (candidate?.logs?.length) {
-    return candidate.logs[candidate.logs.length - 1]?.slice(0, 220) ?? 'Transaction failed';
+  const raw =
+    error instanceof Error
+      ? error.message
+      : typeof (error as { message?: string })?.message === 'string'
+        ? String((error as { message?: string }).message)
+        : (error as { logs?: string[] })?.logs?.at(-1) ?? 'Transaction failed';
+  const message = raw.slice(0, 220);
+  if (/recent blockhash|blockhash not found/i.test(message)) {
+    return 'Could not get a recent blockhash. Make sure your wallet is on the same network and retry.';
   }
-  return 'Transaction failed';
+  return message;
 }
 
 /**

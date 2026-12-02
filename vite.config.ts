@@ -10,7 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
  * This uses Node's fetch (the same path that works in api/rpc.js on Vercel)
  * instead of Vite's http-proxy, which fails the TLS handshake to this host.
  */
-function rpcProxyPlugin(upstream: string, key?: string) {
+function rpcProxyPlugin(upstream: string, key: string | undefined, fallback: string) {
   const middleware: Connect.NextHandleFunction = (
     req: IncomingMessage,
     res: ServerResponse,
@@ -28,13 +28,41 @@ function rpcProxyPlugin(upstream: string, key?: string) {
     });
     req.on('end', async () => {
       try {
-        const url = new URL(upstream);
-        if (key) url.searchParams.set('api_key', key);
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body,
-        });
+        const targets = [
+          { url: upstream, withKey: true },
+          { url: upstream, withKey: true },
+          { url: fallback, withKey: false },
+        ];
+        let response: Response | null = null;
+        let lastError: unknown = null;
+
+        for (const target of targets) {
+          try {
+            const url = new URL(target.url);
+            if (target.withKey && key) url.searchParams.set('api_key', key);
+            const candidate = await fetch(url, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body,
+              signal: AbortSignal.timeout(4000),
+            });
+            const retryable =
+              candidate.status === 401 ||
+              candidate.status === 403 ||
+              candidate.status === 429 ||
+              candidate.status >= 500;
+            if (retryable) {
+              lastError = new Error(`upstream ${candidate.status}`);
+              continue;
+            }
+            response = candidate;
+            break;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+
+        if (!response) throw lastError ?? new Error('RPC unavailable');
         res.statusCode = response.status;
         res.setHeader('content-type', 'application/json');
         res.setHeader('cache-control', 'no-store');
@@ -64,12 +92,17 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const upstream = env.VITE_RPC_URL?.trim();
   const key = env.ORBIT_API_KEY?.trim();
+  const fallback =
+    env.RPC_FALLBACK?.trim() ||
+    (env.VITE_CLUSTER === 'mainnet-beta'
+      ? 'https://api.mainnet-beta.solana.com'
+      : 'https://api.devnet.solana.com');
 
   return {
     plugins: [
       react(),
       tailwindcss(),
-      ...(upstream ? [rpcProxyPlugin(upstream, key)] : []),
+      ...(upstream ? [rpcProxyPlugin(upstream, key, fallback)] : []),
     ],
     resolve: {
       alias: {
