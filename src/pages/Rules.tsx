@@ -198,6 +198,46 @@ export function Rules() {
         </div>
       </section>
 
+      <section className="mt-12">
+        <SectionHeading kicker="On devnet" title="The escrow is deployed" />
+        <Panel className="p-5">
+          <div className="space-y-3 text-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[var(--color-muted)]">Program</span>
+              <a
+                className="ps-num text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
+                href="https://explorer.solana.com/address/2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa?cluster=devnet"
+                target="_blank"
+                rel="noreferrer"
+              >
+                2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa
+              </a>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[var(--color-muted)]">Live config</span>
+              <span className="ps-num">5% success fee · 50/50 split · 20 USDC pass</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[var(--color-muted)]">E2E pool (create + join)</span>
+              <a
+                className="ps-num text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
+                href="https://explorer.solana.com/address/3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ?cluster=devnet"
+                target="_blank"
+                rel="noreferrer"
+              >
+                3PXWYMpt…fNfmhZ
+              </a>
+            </div>
+          </div>
+          <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
+            The program is live and has been exercised with real <span className="font-mono">create_pool</span>{' '}
+            and <span className="font-mono">join_pool</span> transactions. This build still uses
+            labelled simulated escrow for the product walkthrough while the client transaction layer
+            is wired; the program, config and host pass are already on devnet.
+          </p>
+        </Panel>
+      </section>
+
       <div className="mt-12 flex flex-wrap gap-3">
         <Link to="/" className="ps-btn ps-btn-primary ps-btn-lg">
           Browse pools <ArrowRight size={16} />

@@ -56,9 +56,10 @@ function DemoBar() {
           <span className="font-mono uppercase tracking-wider text-[var(--color-sky)]">Live</span>
           {HAS_CUSTOM_RPC ? <span className="ps-chip">OrbitFlare RPC</span> : null}
           <span className="hidden sm:inline">
-            PREDICT devnet markets are live. Pool escrow is still simulated until the program deploys.
+            PREDICT devnet markets are live. The escrow program is deployed; this build uses labelled
+            simulated escrow.
           </span>
-          <span className="sm:hidden">PREDICT markets · simulated escrow</span>
+          <span className="sm:hidden">PREDICT markets · program deployed</span>
           <Link
             to="/create"
             className="ml-auto shrink-0 underline decoration-[var(--color-line-2)] underline-offset-4 hover:text-[var(--color-paper)]"
@@ -76,7 +77,7 @@ function DemoBar() {
         <span className="ps-dot ps-dot-live text-[var(--color-lime)]" />
         <span className="font-mono uppercase tracking-wider text-[var(--color-lime)]">Demo</span>
         <span className="hidden sm:inline">
-          Fixture markets and simulated escrow. Nothing is spent.
+          Fixture markets and simulated escrow. The escrow program is live on devnet.
         </span>
         <span className="sm:hidden">Simulated escrow.</span>
         <button
@@ -168,6 +169,13 @@ function Footer() {
             </a>
             <a href="https://solana.com" target="_blank" rel="noreferrer">
               Solana devnet
+            </a>
+            <a
+              href="https://explorer.solana.com/address/2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa?cluster=devnet"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Escrow program
             </a>
             <a href="https://github.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5">
               <Code2 size={12} /> Source

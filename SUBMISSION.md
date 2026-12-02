@@ -60,10 +60,10 @@ already has entries. Outcomes are never admin-controlled.
 | Piece | State |
 |---|---|
 | Settlement math, ticket evaluation, equal split, success fee, dust sweep | Implemented, 52 TS tests + 22 Rust tests |
-| Anchor escrow program (`onchain/`) | Compiles to SBF, 311 KB, 13 instructions, 22 Rust tests |
-| Config + host passes + success-fee split | Implemented and unit tested; IDL validated |
-| Devnet deployment | Pending devnet SOL for rent (~2.2 SOL) |
-| UI escrow wiring | Behind `VITE_POOLSHARE_PROGRAM_ID`; demo escrow is labelled |
+| Anchor escrow program (`onchain/`) | Deployed to devnet, 415 KB, 13 instructions, 22 Rust tests |
+| Config + host passes + success-fee split | Live on devnet; config initialized, host pass granted |
+| On-chain create + join | Verified end to end (pool `3PXW…fmhZ`) |
+| UI escrow wiring | Demo escrow is labelled; the on-chain client is the next step |
 | PREDICT market reads | Live, via OrbitFlare JSON-RPC proxy |
 | Wallet | Phantom adapter; demo identity for the walkthrough |
 
@@ -94,11 +94,13 @@ adapter · `@pm-amm/sdk` · Anchor 0.31 · OrbitFlare RPC (server-side proxy).
 
 - Live demo: _add deployed URL_
 - Repo: _add GitHub URL_
-- Program (devnet): `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` (once deployed)
+- Program (devnet): `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa`
+- Verified create + join pool: `3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ`
 
 ## What's next
 
-- Deploy the escrow program and switch the UI from demo escrow to signed transactions.
+- Wire the UI to the deployed program (create, join, claim) behind
+  `VITE_POOLSHARE_PROGRAM_ID`.
 - Add real pm-AMM swaps beside each leg ("trade your view") and optional creator-seeded
   liquidity, so the pool deepens the venue instead of only reading it.
 - Replace the authority-resolved outcome with an oracle adapter and a dispute window.

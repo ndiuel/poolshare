@@ -1,7 +1,7 @@
 # PoolShare escrow program
 
 Anchor 0.31 program for pari-mutuel prediction pools settled by PREDICT pm-AMM
-markets. Program id (devnet, pending deploy):
+markets. **Deployed on devnet**:
 
 ```
 2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa
@@ -102,7 +102,7 @@ bash scripts/wsl-build.sh   # cargo build-sbf -> target/deploy/poolshare.so
 bash scripts/wsl-test.sh    # 22 Rust tests
 ```
 
-The SBF build is ~311 KB. Deploy needs about 2.2 SOL of rent.
+The SBF build is ~415 KB. Deploy needs about 1.1 SOL of rent.
 
 ```bash
 bash scripts/wsl-deploy.sh  # solana program deploy --program-id .../poolshare-keypair.json

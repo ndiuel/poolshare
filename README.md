@@ -23,10 +23,10 @@ Built for the **Solana Perps & Prediction Markets** hackathon.
 | Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (182 markets at time of writing) |
 | Wallet connect (Phantom), demo identity fallback | **Done** |
 | OrbitFlare JSON-RPC via a server-side proxy (key never in the bundle) | **Done** |
-| Anchor escrow program (`onchain/`) | **Compiles to SBF** (311 KB), 22 Rust tests, IDL validated byte-for-byte |
-| Configurable fees + host passes (`Config`, `CreatorPass`) | **On-chain**, admin-mutable, terms snapshotted per pool |
-| Devnet deployment | Blocked on devnet SOL for rent (~2.2 SOL) |
-| On-chain create/join/finalize/claim wired into the UI | **Next**, behind `VITE_POOLSHARE_PROGRAM_ID` |
+| Anchor escrow program (`onchain/`) | **Deployed to devnet** (`2F6Q…ZSTa`), 415 KB, 22 Rust tests |
+| Config + host passes + success-fee split | **Live on devnet**; config initialized, host pass granted |
+| On-chain create + join | **Verified end to end** on devnet (pool `3PXW…fmhZ`) |
+| On-chain create/join/claim wired into the UI | **Next**, behind `VITE_POOLSHARE_PROGRAM_ID` |
 
 The app is honest about the boundary: the demo bar says when escrow is simulated, and
 the pool cards say `Demo escrow`. Nothing pretends a local mutation is a transaction.
@@ -186,8 +186,11 @@ Money is never a `number`.
 
 See `onchain/README.md` for account layouts, offsets and deploy steps. The generated
 IDL is at `onchain/idl/poolshare.json`; `scripts/validate-idl.cjs` checks it against the
-Rust sizes (Pool 1107, Ticket 100, EntryMarker 73, Config 87, CreatorPass 50 bytes). Program
-id: `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` (pending devnet deploy).
+Rust sizes (Pool 1107, Ticket 100, EntryMarker 73, Config 87, CreatorPass 50 bytes).
+Program id: `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` — **deployed on devnet**.
+The config is initialized (5% fee, 50/50 split, 20 USDC pass) and a host pass is
+granted. A real create + join cycle was verified on devnet in pool
+`3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ`.
 
 ---
 
