@@ -25,11 +25,20 @@
           "signer": true
         },
         {
-          "name": "pool",
-          "writable": true
+          "name": "config"
+        },
+        {
+          "name": "creator_pass"
         },
         {
           "name": "collateral_mint"
+        },
+        {
+          "name": "creator_token_account"
+        },
+        {
+          "name": "pool",
+          "writable": true
         },
         {
           "name": "vault",
@@ -237,6 +246,14 @@
           "writable": true
         },
         {
+          "name": "creator_token_account",
+          "writable": true
+        },
+        {
+          "name": "treasury_token_account",
+          "writable": true
+        },
+        {
           "name": "token_program"
         }
       ],
@@ -285,6 +302,234 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        },
+        {
+          "name": "creator_pass_price",
+          "type": "u64"
+        },
+        {
+          "name": "success_fee_bps",
+          "type": "u16"
+        },
+        {
+          "name": "creator_share_bps",
+          "type": "u16"
+        },
+        {
+          "name": "pass_purchases_enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "treasury",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "creator_pass_price",
+          "type": {
+            "option": "u64"
+          }
+        },
+        {
+          "name": "success_fee_bps",
+          "type": {
+            "option": "u16"
+          }
+        },
+        {
+          "name": "creator_share_bps",
+          "type": {
+            "option": "u16"
+          }
+        },
+        {
+          "name": "pass_purchases_enabled",
+          "type": {
+            "option": "bool"
+          }
+        },
+        {
+          "name": "creation_paused",
+          "type": {
+            "option": "bool"
+          }
+        },
+        {
+          "name": "new_admin",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "purchase_creator_pass",
+      "discriminator": [
+        135,
+        207,
+        57,
+        44,
+        3,
+        198,
+        33,
+        180
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "collateral_mint"
+        },
+        {
+          "name": "buyer_token_account",
+          "writable": true
+        },
+        {
+          "name": "treasury_token_account",
+          "writable": true
+        },
+        {
+          "name": "pass",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "grant_creator",
+      "discriminator": [
+        19,
+        3,
+        72,
+        244,
+        81,
+        117,
+        207,
+        118
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "pass",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "revoke_creator",
+      "discriminator": [
+        181,
+        239,
+        20,
+        154,
+        109,
+        44,
+        75,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "pass",
+          "writable": true
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -325,6 +570,32 @@
         146,
         202,
         54
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "CreatorPass",
+      "discriminator": [
+        171,
+        41,
+        253,
+        160,
+        55,
+        140,
+        124,
+        174
       ]
     }
   ],
@@ -435,6 +706,18 @@
             "type": "u32"
           },
           {
+            "name": "success_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "creator_share_bps",
+            "type": "u16"
+          },
+          {
+            "name": "fee_treasury",
+            "type": "pubkey"
+          },
+          {
             "name": "status",
             "type": "u8"
           },
@@ -540,6 +823,70 @@
           {
             "name": "wallet",
             "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator_pass_price",
+            "type": "u64"
+          },
+          {
+            "name": "success_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "creator_share_bps",
+            "type": "u16"
+          },
+          {
+            "name": "pass_purchases_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "creation_paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreatorPass",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "granted_at",
+            "type": "i64"
+          },
+          {
+            "name": "revoked",
+            "type": "bool"
           },
           {
             "name": "bump",
@@ -799,6 +1146,56 @@
       "code": 6049,
       "name": "InvalidWinnerCount",
       "msg": "More winners than tickets"
+    },
+    {
+      "code": 6050,
+      "name": "CreationPaused",
+      "msg": "New pool creation is paused"
+    },
+    {
+      "code": 6051,
+      "name": "CreatorPassRequired",
+      "msg": "An active host pass is required to create a pool"
+    },
+    {
+      "code": 6052,
+      "name": "CreatorPassRevoked",
+      "msg": "This host pass has been revoked"
+    },
+    {
+      "code": 6053,
+      "name": "PassPurchasesDisabled",
+      "msg": "Host pass purchases are disabled; ask the admin for a pass"
+    },
+    {
+      "code": 6054,
+      "name": "CreatorCannotJoin",
+      "msg": "Pool creators cannot enter their own pools"
+    },
+    {
+      "code": 6055,
+      "name": "InvalidFeeBps",
+      "msg": "Success fee must be between 0 and 1000 bps"
+    },
+    {
+      "code": 6056,
+      "name": "InvalidCreatorShare",
+      "msg": "Creator share must be between 0 and 10000 bps"
+    },
+    {
+      "code": 6057,
+      "name": "InvalidTreasury",
+      "msg": "Treasury cannot be the default public key"
+    },
+    {
+      "code": 6058,
+      "name": "InvalidAdmin",
+      "msg": "Admin cannot be the default public key"
+    },
+    {
+      "code": 6059,
+      "name": "InvalidTokenAccount",
+      "msg": "Token account does not match the expected owner or mint"
     }
   ]
 }

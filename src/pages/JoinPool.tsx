@@ -9,11 +9,12 @@ import {
   Sparkles,
   Wallet,
 } from 'lucide-react';
-import { formatUsdc } from '@/core';
+import { formatUsdc, netAfterFee } from '@/core';
 import type { Side } from '@/core';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { useDemoStore } from '@/data/demoState';
 import { useMarketMap, usePoolView } from '@/data/hooks';
+import { DEMO_CONFIG } from '@/data/protocol';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
 import { formatCountdown, formatDateTime } from '@/lib/time';
@@ -100,6 +101,31 @@ export function JoinPool() {
             </Link>
             <Link to={`/pools/${pool.id}/results`}>
               <Button variant="secondary">View ticket</Button>
+            </Link>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (pool.creator === address) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <Panel className="p-8 text-center">
+          <div className="mx-auto grid size-12 place-items-center rounded-full border border-[rgba(201,249,90,0.35)] bg-[rgba(201,249,90,0.08)] text-[var(--color-lime)]">
+            <Check size={20} />
+          </div>
+          <h1 className="ps-display mt-4 text-2xl">You host this pool.</h1>
+          <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-[var(--color-muted)]">
+            Hosts cannot enter their own pools. Share the link, promote it, and earn your share of
+            the success fee when someone wins.
+          </p>
+          <div className="mt-6 flex justify-center gap-2">
+            <Link to={`/pools/${pool.id}`}>
+              <Button variant="primary">Back to the pool</Button>
+            </Link>
+            <Link to={`/pools/${pool.id}/results`}>
+              <Button variant="secondary">View results</Button>
             </Link>
           </div>
         </Panel>
@@ -282,9 +308,11 @@ export function JoinPool() {
               <div className="my-3 h-px bg-[var(--color-line)]" />
 
               <div className="flex items-center justify-between text-[12px]">
-                <span className="text-[var(--color-muted)]">Pot if you win alone</span>
+                <span className="text-[var(--color-muted)]">Net if you win alone</span>
                 <span className="ps-num text-[var(--color-lime)]">
-                  {formatUsdc(view.balance + pool.entryFee)}
+                  {formatUsdc(
+                    netAfterFee(view.balance + pool.entryFee, DEMO_CONFIG.successFeeBps),
+                  )}
                 </span>
               </div>
               <div className="mt-1 flex items-center justify-between text-[12px]">
@@ -293,6 +321,11 @@ export function JoinPool() {
                   {view.filled}/{pool.maxParticipants}
                 </span>
               </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-[var(--color-muted)]">
+                Winners receive {100 - DEMO_CONFIG.successFeeBps / 100}% of the pot. A{' '}
+                {DEMO_CONFIG.successFeeBps / 100}% success fee is split between the host and
+                PoolShare. If nobody wins, there is no fee and every entry is refunded in full.
+              </p>
 
               {!address ? (
                 <div className="mt-4">

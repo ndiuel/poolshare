@@ -40,6 +40,22 @@ pub struct Claim<'info> {
     )]
     pub claimer_token_account: Account<'info, TokenAccount>,
 
+    /// The host's collateral account, receiving the creator share of the fee.
+    #[account(
+        mut,
+        associated_token::mint = pool.collateral_mint,
+        associated_token::authority = pool.creator,
+    )]
+    pub creator_token_account: Account<'info, TokenAccount>,
+
+    /// The treasury snapshot stored in the pool, receiving the platform share.
+    #[account(
+        mut,
+        associated_token::mint = pool.collateral_mint,
+        associated_token::authority = pool.fee_treasury,
+    )]
+    pub treasury_token_account: Account<'info, TokenAccount>,
+
     pub token_program: Program<'info, Token>,
 }
 
@@ -83,12 +99,27 @@ pub fn handler(ctx: Context<Claim>) -> Result<()> {
         PoolError::TicketNotWinner
     );
 
-    let amount = settlement::plan_claim(
+    let gross = settlement::plan_claim(
         ctx.accounts.vault.amount,
         ctx.accounts.pool.entry_fee,
         ctx.accounts.pool.ticket_count,
         effective_winner_count,
         ctx.accounts.pool.claimed_count,
+    )
+    .map_err(PoolError::from)?;
+
+    // No fee on refunds or cancellations: the success fee is only charged when
+    // somebody actually wins. The snapshot in the pool freezes the terms.
+    let charge_fee = settled && effective_winner_count > 0;
+    let (net, fee) = settlement::success_fee(
+        gross,
+        ctx.accounts.pool.success_fee_bps,
+        charge_fee,
+    )
+    .map_err(PoolError::from)?;
+    let (creator_fee, platform_fee) = settlement::split_fee(
+        fee,
+        ctx.accounts.pool.creator_share_bps,
     )
     .map_err(PoolError::from)?;
 
@@ -107,8 +138,38 @@ pub fn handler(ctx: Context<Claim>) -> Result<()> {
             },
             &[signer_seeds],
         ),
-        amount,
+        net,
     )?;
+
+    if creator_fee > 0 {
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer {
+                    from: ctx.accounts.vault.to_account_info(),
+                    to: ctx.accounts.creator_token_account.to_account_info(),
+                    authority: ctx.accounts.pool.to_account_info(),
+                },
+                &[signer_seeds],
+            ),
+            creator_fee,
+        )?;
+    }
+
+    if platform_fee > 0 {
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer {
+                    from: ctx.accounts.vault.to_account_info(),
+                    to: ctx.accounts.treasury_token_account.to_account_info(),
+                    authority: ctx.accounts.pool.to_account_info(),
+                },
+                &[signer_seeds],
+            ),
+            platform_fee,
+        )?;
+    }
 
     let pool = &mut ctx.accounts.pool;
     pool.claimed_count = pool

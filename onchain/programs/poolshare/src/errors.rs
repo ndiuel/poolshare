@@ -108,6 +108,26 @@ pub enum PoolError {
     Unauthorized,
     #[msg("More winners than tickets")]
     InvalidWinnerCount,
+    #[msg("New pool creation is paused")]
+    CreationPaused,
+    #[msg("An active host pass is required to create a pool")]
+    CreatorPassRequired,
+    #[msg("This host pass has been revoked")]
+    CreatorPassRevoked,
+    #[msg("Host pass purchases are disabled; ask the admin for a pass")]
+    PassPurchasesDisabled,
+    #[msg("Pool creators cannot enter their own pools")]
+    CreatorCannotJoin,
+    #[msg("Success fee must be between 0 and 1000 bps")]
+    InvalidFeeBps,
+    #[msg("Creator share must be between 0 and 10000 bps")]
+    InvalidCreatorShare,
+    #[msg("Treasury cannot be the default public key")]
+    InvalidTreasury,
+    #[msg("Admin cannot be the default public key")]
+    InvalidAdmin,
+    #[msg("Token account does not match the expected owner or mint")]
+    InvalidTokenAccount,
 }
 
 impl From<PredictError> for PoolError {
@@ -136,6 +156,8 @@ impl From<SettlementError> for PoolError {
             SettlementError::Overflow => PoolError::MathOverflow,
             SettlementError::ZeroPayout => PoolError::ZeroPayout,
             SettlementError::InsufficientVault => PoolError::InsufficientVault,
+            SettlementError::InvalidFee => PoolError::InvalidFeeBps,
+            SettlementError::InvalidCreatorShare => PoolError::InvalidCreatorShare,
         }
     }
 }

@@ -64,6 +64,9 @@ const pool = {
       { name: 'winner_count', type: u32 },
       { name: 'finalized_tickets', type: u32 },
       { name: 'claimed_count', type: u32 },
+      { name: 'success_fee_bps', type: u16 },
+      { name: 'creator_share_bps', type: u16 },
+      { name: 'fee_treasury', type: pubkey },
       { name: 'status', type: u8 },
       { name: 'cancelled', type: bool },
       { name: 'bump', type: u8 },
@@ -105,6 +108,36 @@ const entryMarker = {
   },
 };
 
+const config = {
+  name: 'Config',
+  type: {
+    kind: 'struct',
+    fields: [
+      { name: 'admin', type: pubkey },
+      { name: 'treasury', type: pubkey },
+      { name: 'creator_pass_price', type: u64 },
+      { name: 'success_fee_bps', type: u16 },
+      { name: 'creator_share_bps', type: u16 },
+      { name: 'pass_purchases_enabled', type: bool },
+      { name: 'creation_paused', type: bool },
+      { name: 'bump', type: u8 },
+    ],
+  },
+};
+
+const creatorPass = {
+  name: 'CreatorPass',
+  type: {
+    kind: 'struct',
+    fields: [
+      { name: 'wallet', type: pubkey },
+      { name: 'granted_at', type: i64 },
+      { name: 'revoked', type: bool },
+      { name: 'bump', type: u8 },
+    ],
+  },
+};
+
 const account = (name) => ({ name, discriminator: acctDisc(name) });
 
 const instructions = [
@@ -113,8 +146,11 @@ const instructions = [
     discriminator: ixDisc('create_pool'),
     accounts: [
       { name: 'creator', writable: true, signer: true },
-      { name: 'pool', writable: true },
+      { name: 'config' },
+      { name: 'creator_pass' },
       { name: 'collateral_mint' },
+      { name: 'creator_token_account' },
+      { name: 'pool', writable: true },
       { name: 'vault', writable: true },
       { name: 'token_program' },
       { name: 'associated_token_program' },
@@ -175,6 +211,8 @@ const instructions = [
       { name: 'ticket', writable: true },
       { name: 'vault', writable: true },
       { name: 'claimer_token_account', writable: true },
+      { name: 'creator_token_account', writable: true },
+      { name: 'treasury_token_account', writable: true },
       { name: 'token_program' },
     ],
     args: [],
@@ -192,6 +230,78 @@ const instructions = [
     name: 'refund_stale',
     discriminator: ixDisc('refund_stale'),
     accounts: [{ name: 'pool', writable: true }],
+    args: [],
+  },
+  {
+    name: 'initialize_config',
+    discriminator: ixDisc('initialize_config'),
+    accounts: [
+      { name: 'admin', writable: true, signer: true },
+      { name: 'config', writable: true },
+      { name: 'system_program' },
+    ],
+    args: [
+      { name: 'treasury', type: pubkey },
+      { name: 'creator_pass_price', type: u64 },
+      { name: 'success_fee_bps', type: u16 },
+      { name: 'creator_share_bps', type: u16 },
+      { name: 'pass_purchases_enabled', type: bool },
+    ],
+  },
+  {
+    name: 'update_config',
+    discriminator: ixDisc('update_config'),
+    accounts: [
+      { name: 'admin', signer: true },
+      { name: 'config', writable: true },
+    ],
+    args: [
+      { name: 'treasury', type: { option: pubkey } },
+      { name: 'creator_pass_price', type: { option: u64 } },
+      { name: 'success_fee_bps', type: { option: u16 } },
+      { name: 'creator_share_bps', type: { option: u16 } },
+      { name: 'pass_purchases_enabled', type: { option: bool } },
+      { name: 'creation_paused', type: { option: bool } },
+      { name: 'new_admin', type: { option: pubkey } },
+    ],
+  },
+  {
+    name: 'purchase_creator_pass',
+    discriminator: ixDisc('purchase_creator_pass'),
+    accounts: [
+      { name: 'buyer', writable: true, signer: true },
+      { name: 'config' },
+      { name: 'collateral_mint' },
+      { name: 'buyer_token_account', writable: true },
+      { name: 'treasury_token_account', writable: true },
+      { name: 'pass', writable: true },
+      { name: 'token_program' },
+      { name: 'associated_token_program' },
+      { name: 'system_program' },
+    ],
+    args: [],
+  },
+  {
+    name: 'grant_creator',
+    discriminator: ixDisc('grant_creator'),
+    accounts: [
+      { name: 'admin', writable: true, signer: true },
+      { name: 'config' },
+      { name: 'wallet' },
+      { name: 'pass', writable: true },
+      { name: 'system_program' },
+    ],
+    args: [],
+  },
+  {
+    name: 'revoke_creator',
+    discriminator: ixDisc('revoke_creator'),
+    accounts: [
+      { name: 'admin', signer: true },
+      { name: 'config' },
+      { name: 'wallet' },
+      { name: 'pass', writable: true },
+    ],
     args: [],
   },
 ];
@@ -247,14 +357,30 @@ const errors = [
   ['NotStale', 'Pool is not stale yet'],
   ['Unauthorized', 'Signer is not the pool creator'],
   ['InvalidWinnerCount', 'More winners than tickets'],
+  ['CreationPaused', 'New pool creation is paused'],
+  ['CreatorPassRequired', 'An active host pass is required to create a pool'],
+  ['CreatorPassRevoked', 'This host pass has been revoked'],
+  ['PassPurchasesDisabled', 'Host pass purchases are disabled; ask the admin for a pass'],
+  ['CreatorCannotJoin', 'Pool creators cannot enter their own pools'],
+  ['InvalidFeeBps', 'Success fee must be between 0 and 1000 bps'],
+  ['InvalidCreatorShare', 'Creator share must be between 0 and 10000 bps'],
+  ['InvalidTreasury', 'Treasury cannot be the default public key'],
+  ['InvalidAdmin', 'Admin cannot be the default public key'],
+  ['InvalidTokenAccount', 'Token account does not match the expected owner or mint'],
 ].map(([name, msg], index) => ({ code: 6000 + index, name, msg }));
 
 const idl = {
   address: PROGRAM_ID,
   metadata: { name: 'poolshare', version: '0.1.0', spec: '0.1.0' },
   instructions,
-  accounts: [account('Pool'), account('Ticket'), account('EntryMarker')],
-  types: [legInput, poolLeg, pool, ticket, entryMarker],
+  accounts: [
+    account('Pool'),
+    account('Ticket'),
+    account('EntryMarker'),
+    account('Config'),
+    account('CreatorPass'),
+  ],
+  types: [legInput, poolLeg, pool, ticket, entryMarker, config, creatorPass],
   errors,
 };
 

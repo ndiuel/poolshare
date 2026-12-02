@@ -17,6 +17,7 @@ import { formatUsdc, formatUsdcCompact } from '@/core';
 import type { Side } from '@/core';
 import { useMarketMap, usePoolView } from '@/data/hooks';
 import { useDemoStore } from '@/data/demoState';
+import { DEMO_CONFIG } from '@/data/protocol';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
@@ -132,7 +133,7 @@ export function PoolDetail() {
   const { pool, status, myTicket } = view;
   const revealed = status !== 'OPEN';
   const participants = showAll ? view.tickets : view.tickets.slice(0, 10);
-  const joinable = status === 'OPEN' && !myTicket;
+  const joinable = status === 'OPEN' && !myTicket && pool.creator !== address;
   const cancelled = status === 'CANCELLED';
   const settled = status === 'SETTLED';
   const splitPayout = settled && view.settlement?.mode === 'split' ? view.settlement.basePayout : null;
@@ -413,6 +414,12 @@ export function PoolDetail() {
                       Join for {formatUsdc(pool.entryFee)} <ArrowRight size={15} />
                     </Button>
                   </Link>
+                ) : pool.creator === address ? (
+                  <div className="rounded-lg border border-[var(--color-line)] bg-black/25 px-3 py-2.5 text-[12px] text-[var(--color-muted)]">
+                    <div className="ps-eyebrow mb-1">Host</div>
+                    You host this pool. Hosts cannot enter their own pools; you earn your share of
+                    the success fee when someone wins.
+                  </div>
                 ) : myTicket ? (
                   <div className="rounded-lg border border-[var(--color-line)] bg-black/25 px-3 py-2.5">
                     <div className="flex items-center justify-between">
@@ -474,7 +481,7 @@ export function PoolDetail() {
             <ul className="space-y-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
               <li className="flex gap-2">
                 <Split size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
-                Perfect tickets split the pot equally.
+                Perfect tickets split the pot equally, after the success fee.
               </li>
               <li className="flex gap-2">
                 <X size={13} className="mt-0.5 shrink-0 text-[#ff9d90]" />
@@ -486,7 +493,8 @@ export function PoolDetail() {
               </li>
               <li className="flex gap-2">
                 <Lock size={13} className="mt-0.5 shrink-0 text-[var(--color-muted)]" />
-                Zero platform fee. The full pot is distributed.
+                No fee on refunds. Winners pay a {DEMO_CONFIG.successFeeBps / 100}% success fee,
+                split with the host.
               </li>
             </ul>
           </Panel>

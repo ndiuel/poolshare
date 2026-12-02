@@ -146,7 +146,7 @@ function Footer() {
               the pool with the other perfect tickets.
             </p>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-lime)]">
-              No fees. No house.
+              No house. Only winners pay.
             </p>
           </div>
 

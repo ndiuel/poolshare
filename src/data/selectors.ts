@@ -1,17 +1,7 @@
-import {
-  computeSettlement,
-  countPerfectTickets,
-  derivePoolStatus,
-  payoutForClaim,
-  poolBalance,
-  type Pool,
-  type PoolStatus,
-  type Settlement,
-  type Side,
-  type Ticket,
-} from '@/core';
+import { computeSettlement, countPerfectTickets, derivePoolStatus, payoutForClaim, poolBalance, type Pool, type PoolStatus, type Settlement, type Side, type Ticket } from '@/core';
 import type { MarketSummary } from '@/protocol/types';
 import type { DemoState } from './demoState';
+import { DEMO_CONFIG } from './protocol';
 
 export interface PoolView {
   pool: Pool;
@@ -58,7 +48,14 @@ function settlementFor(
   const balance = poolBalance(pool.entryFee, tickets.length);
   const winnerCount = status === 'CANCELLED' ? 0 : countPerfectTickets(tickets, outcomes);
   return {
-    settlement: computeSettlement(balance, winnerCount, tickets.length, pool.entryFee),
+    settlement: computeSettlement(
+      balance,
+      winnerCount,
+      tickets.length,
+      pool.entryFee,
+      status === 'CANCELLED' ? 0 : DEMO_CONFIG.successFeeBps,
+      DEMO_CONFIG.creatorShareBps,
+    ),
     winnerCount,
   };
 }

@@ -5,8 +5,8 @@ import { fixtureAddress, type MarketSummary } from '@/protocol/types';
 import { buildFixtureMarkets, buildHistoricMarkets } from './markets';
 
 export const DEMO_WALLET = '7Yq3mN3tKxP9sW2vC8bR4hL6jF1dA5uZ9eG2kM7nQ4pX';
-const STORAGE_KEY = 'poolshare.demo.v6';
-const STATE_VERSION = 6;
+const STORAGE_KEY = 'poolshare.demo.v7';
+const STATE_VERSION = 7;
 
 const usd = (value: number): bigint => BigInt(Math.round(value)) * 1_000_000n;
 
@@ -140,7 +140,7 @@ function buildScenarios(now: number): { pools: Pool[]; tickets: Ticket[]; outcom
         createdAt: now - 52 * 3_600,
       },
       legIds: ['m-sol-200', 'm-eth-upgrade', 'm-btc-100k'],
-      plan: { count: 12, demoAlive: true },
+      plan: { count: 12, demoAlive: true, demoTicket: false },
     },
     {
       pool: {
@@ -377,6 +377,9 @@ export const useDemoStore = create<DemoStore>((set, get) => ({
     const { state } = get();
     const pool = state.pools.find((candidate) => candidate.id === poolId);
     if (!pool) return { ok: false, error: 'Pool not found' };
+    if (wallet === pool.creator) {
+      return { ok: false, error: 'Hosts cannot enter their own pool' };
+    }
 
     const poolTickets = state.tickets.filter((ticket) => ticket.poolId === poolId);
     const outcomes = pool.legs.map(

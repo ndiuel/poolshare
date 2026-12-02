@@ -17,6 +17,7 @@ import type { MarketSummary } from '@/protocol/types';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { useDemoState, useLiveMarkets, useMarketMap } from '@/data/hooks';
 import { useDemoStore } from '@/data/demoState';
+import { DEMO_CONFIG } from '@/data/protocol';
 import { useSettings } from '@/state/settings';
 import { useNow, formatCountdown, formatDateTime, shortAddress } from '@/lib/time';
 import { cn } from '@/lib/cn';
@@ -88,6 +89,9 @@ function PreviewCard({
           </div>
           <div className="mt-1 text-[11px] text-[var(--color-muted)]">
             {formatUsdc(entryFee)} × {maxParticipants} entries
+          </div>
+          <div className="mt-1 text-[11px] text-[var(--color-muted)]">
+            winners receive {100 - DEMO_CONFIG.successFeeBps / 100}% after the success fee
           </div>
         </div>
 
@@ -652,6 +656,17 @@ export function CreatePool() {
                 </div>
               </div>
 
+              <div className="flex items-start gap-3 rounded-xl border border-[rgba(201,249,90,0.22)] bg-[rgba(201,249,90,0.04)] p-4">
+                <Check size={15} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
+                <div className="text-[12px] leading-relaxed text-[var(--color-muted)]">
+                  <div className="font-semibold text-[var(--color-paper)]">Host pass · active</div>
+                  You host this pool and cannot enter it. You earn{' '}
+                  {DEMO_CONFIG.creatorShareBps / 100}% of the{' '}
+                  {DEMO_CONFIG.successFeeBps / 100}% success fee on winning payouts. There is no fee
+                  on refunds.
+                </div>
+              </div>
+
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-line)] bg-white/[0.02] p-4">
                 <input
                   type="checkbox"
@@ -661,7 +676,8 @@ export function CreatePool() {
                 />
                 <span className="text-[12px] leading-relaxed text-[var(--color-muted)]">
                   I understand that only tickets with <strong className="text-[var(--color-paper)]">every leg correct</strong> win,
-                  that winners split the pot equally, and that if nobody is perfect every entry is refunded.
+                  that winners split the pot equally <strong className="text-[var(--color-paper)]">after a {DEMO_CONFIG.successFeeBps / 100}% success fee</strong> split with the host,
+                  and that if nobody is perfect every entry is refunded in full with no fee.
                 </span>
               </label>
 

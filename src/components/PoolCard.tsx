@@ -4,6 +4,7 @@ import { formatUsdc } from '@/core';
 import type { PoolView } from '@/data/selectors';
 import { formatCountdown, shortAddress } from '@/lib/time';
 import { CATEGORY_TONE } from '@/protocol/types';
+import { DEMO_CONFIG } from '@/data/protocol';
 import { Panel, StatusPill, WalletAvatar } from '@/components/ui';
 
 function prizeLabel(view: PoolView): string {
@@ -60,6 +61,11 @@ export function PoolCard({ view, now }: { view: PoolView; now: number }) {
           <div className="ps-num text-[1.75rem] font-medium leading-none tracking-tight">
             {prizeLabel(view)}
           </div>
+          {!(status === 'SETTLED' && winnerCount === 0) && status !== 'CANCELLED' ? (
+            <div className="mt-1 text-[10px] text-[var(--color-muted)]">
+              winners receive {100 - DEMO_CONFIG.successFeeBps / 100}% after the success fee
+            </div>
+          ) : null}
         </div>
         <div className="text-right">
           <div className="ps-eyebrow mb-1">Entry</div>

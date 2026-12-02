@@ -9,6 +9,7 @@
 use anchor_lang::prelude::*;
 
 pub mod errors;
+pub mod events;
 pub mod instructions;
 pub mod predict;
 pub mod settlement;
@@ -75,5 +76,59 @@ pub mod poolshare {
 
     pub fn refund_stale(ctx: Context<RefundStale>) -> Result<()> {
         instructions::refund_stale::handler(ctx)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn initialize_config(
+        ctx: Context<InitializeConfig>,
+        treasury: Pubkey,
+        creator_pass_price: u64,
+        success_fee_bps: u16,
+        creator_share_bps: u16,
+        pass_purchases_enabled: bool,
+    ) -> Result<()> {
+        instructions::initialize_config::handler(
+            ctx,
+            treasury,
+            creator_pass_price,
+            success_fee_bps,
+            creator_share_bps,
+            pass_purchases_enabled,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_config(
+        ctx: Context<UpdateConfig>,
+        treasury: Option<Pubkey>,
+        creator_pass_price: Option<u64>,
+        success_fee_bps: Option<u16>,
+        creator_share_bps: Option<u16>,
+        pass_purchases_enabled: Option<bool>,
+        creation_paused: Option<bool>,
+        new_admin: Option<Pubkey>,
+    ) -> Result<()> {
+        instructions::update_config::handler(
+            ctx,
+            treasury,
+            creator_pass_price,
+            success_fee_bps,
+            creator_share_bps,
+            pass_purchases_enabled,
+            creation_paused,
+            new_admin,
+        )
+    }
+
+    pub fn purchase_creator_pass(ctx: Context<PurchaseCreatorPass>) -> Result<()> {
+        instructions::purchase_creator_pass::handler(ctx)
+    }
+
+    pub fn grant_creator(ctx: Context<GrantCreator>) -> Result<()> {
+        instructions::grant_creator::handler(ctx)
+    }
+
+    pub fn revoke_creator(ctx: Context<RevokeCreator>) -> Result<()> {
+        instructions::revoke_creator::handler(ctx)
     }
 }

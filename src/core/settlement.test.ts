@@ -3,6 +3,7 @@ import {
   computeSettlement,
   countPerfectTickets,
   isTicketPerfect,
+  netAfterFee,
   payoutForClaim,
   poolBalance,
   totalPayouts,
@@ -88,6 +89,48 @@ describe('no-winner refunds', () => {
   it('rejects impossible counts', () => {
     expect(() => computeSettlement(100n, 3, 2, 50n)).toThrow(/More winners/);
     expect(() => computeSettlement(-1n, 1, 2, 50n)).toThrow(/negative/);
+  });
+});
+
+describe('success fee', () => {
+  it('charges 5% only when winners exist and splits it', () => {
+    const settlement = computeSettlement(500_000_000n, 5, 100, 5_000_000n, 500, 5_000);
+    expect(settlement.fee).toBe(25_000_000n);
+    expect(settlement.netPool).toBe(475_000_000n);
+    expect(settlement.basePayout).toBe(95_000_000n);
+    expect(settlement.creatorFee).toBe(12_500_000n);
+    expect(settlement.platformFee).toBe(12_500_000n);
+    expect(settlement.creatorFee + settlement.platformFee).toBe(settlement.fee);
+    expect(totalPayouts(settlement)).toBe(settlement.netPool);
+  });
+
+  it('takes no fee when nobody is perfect', () => {
+    const settlement = computeSettlement(500_000_000n, 0, 100, 5_000_000n, 500, 5_000);
+    expect(settlement.mode).toBe('refund');
+    expect(settlement.fee).toBe(0n);
+    expect(settlement.creatorFee).toBe(0n);
+    expect(settlement.platformFee).toBe(0n);
+    expect(totalPayouts(settlement)).toBe(500_000_000n);
+  });
+
+  it('applies the fee to a real split without losing dust', () => {
+    const settlement = computeSettlement(400_000_000n, 3, 40, 10_000_000n, 500, 5_000);
+    expect(settlement.fee).toBe(20_000_000n);
+    expect(settlement.netPool).toBe(380_000_000n);
+    expect(settlement.basePayout).toBe(126_666_666n);
+    expect(settlement.dust).toBe(2n);
+    const payouts = [0, 1, 2].map((index) => payoutForClaim(settlement, index));
+    expect(payouts.reduce((a, b) => a + b, 0n)).toBe(380_000_000n);
+  });
+
+  it('rejects a fee outside the on-chain bound', () => {
+    expect(() => computeSettlement(100n, 1, 2, 50n, 1_001)).toThrow(/1000 bps/);
+    expect(() => computeSettlement(100n, 1, 2, 50n, 500, 10_001)).toThrow(/10000 bps/);
+  });
+
+  it('nets an estimate for the UI', () => {
+    expect(netAfterFee(100_000_000n, 500)).toBe(95_000_000n);
+    expect(netAfterFee(100_000_000n, 0)).toBe(100_000_000n);
   });
 });
 

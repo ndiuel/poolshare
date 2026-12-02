@@ -13,8 +13,8 @@ Show the Discover hero. Let the lime headline breathe.
 ## 0:12 — The pitch
 
 > "PoolShare is a parlay for prediction markets. One entry fee, four or five calls, and
-> a shared pot. No odds, no platform fee, and if nobody is perfect, everyone is
-> refunded."
+> a shared pot. No odds; winners pay a 5% success fee split with the host, and if nobody
+> is perfect, everyone is refunded in full."
 
 Hover the featured pool. Point at the pot, the entry, the legs.
 
@@ -32,14 +32,14 @@ ticket visible.
 
 Open **Perfect Split** (settled) and show the results page.
 
-> "Three perfect tickets split four hundred dollars equally. The arithmetic is on the
-> page: total, winners, each payout, rounding remainder. The vault ends at exactly
-> zero."
+> "Three perfect tickets split the pot after the five percent success fee. The arithmetic
+> is on the page: gross pot, fee, host share, platform share, net to winners, rounding
+> remainder. The vault ends at exactly zero."
 
 Then open **Nobody's Perfect**.
 
-> "When nobody calls every leg, every entry is refunded. No fee, no house, no funds
-> kept."
+> "When nobody calls every leg, every entry is refunded in full. No success fee, no
+> house, no funds kept."
 
 ## 0:55 — Live venue
 
@@ -76,7 +76,8 @@ End on the Discover page.
 ## Judge Q&A crib
 
 **Is this just gambling?** It is a skill contest with fixed entries and equal payouts;
-there is no house, no odds and no rake. The format is the survivor/pick'em pool.
+there is no house and no odds. The only fee is a 5% success fee on winnings, split with
+the host, and refunds are whole. The format is the survivor/pick'em pool.
 
 **Why not just trade on PREDICT?** Trading is a different audience. Pools are social and
 bounded: you know the fee, the pot and the deadline. The AMM supplies the prices and the

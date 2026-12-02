@@ -54,6 +54,11 @@ export function MyPools() {
 
   const mine = myPools(views, address);
   const claimableTotal = views.reduce((sum, view) => sum + (view.myPayout ?? 0n), 0n);
+  const hostFees = views.reduce(
+    (sum, view) =>
+      view.pool.creator === address ? sum + (view.settlement?.creatorFee ?? 0n) : sum,
+    0n,
+  );
 
   const list =
     tab === 'all'
@@ -88,7 +93,7 @@ export function MyPools() {
       </div>
 
       {/* stats */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
           label="Claimable"
           value={formatUsdcCompact(claimableTotal)}
@@ -97,6 +102,7 @@ export function MyPools() {
         />
         <StatCard label="Tickets" value={String(mine.joined.length)} hint="pools entered" />
         <StatCard label="Created" value={String(mine.created.length)} hint="pools you host" />
+        <StatCard label="Host fees" value={formatUsdcCompact(hostFees)} hint="success fee share" />
         <StatCard label="Perfect wins" value={String(mine.won.length)} hint="all legs correct" />
       </div>
 

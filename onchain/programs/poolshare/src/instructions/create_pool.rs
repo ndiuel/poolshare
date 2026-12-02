@@ -12,6 +12,26 @@ pub struct CreatePool<'info> {
     #[account(mut)]
     pub creator: Signer<'info>,
 
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Account<'info, Config>,
+
+    #[account(
+        seeds = [CREATOR_SEED, creator.key().as_ref()],
+        bump = creator_pass.bump,
+        constraint = creator_pass.wallet == creator.key() @ PoolError::CreatorPassRequired,
+        constraint = !creator_pass.revoked @ PoolError::CreatorPassRevoked,
+    )]
+    pub creator_pass: Account<'info, CreatorPass>,
+
+    pub collateral_mint: Account<'info, Mint>,
+
+    /// The creator's collateral account. Required so claim can pay the host fee.
+    #[account(
+        associated_token::mint = collateral_mint,
+        associated_token::authority = creator,
+    )]
+    pub creator_token_account: Account<'info, TokenAccount>,
+
     #[account(
         init,
         payer = creator,
@@ -20,8 +40,6 @@ pub struct CreatePool<'info> {
         bump,
     )]
     pub pool: Box<Account<'info, Pool>>,
-
-    pub collateral_mint: Account<'info, Mint>,
 
     #[account(
         init,
@@ -48,6 +66,10 @@ pub fn handler(
     legs: Vec<LegInput>,
 ) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
+    require!(
+        !ctx.accounts.config.creation_paused,
+        PoolError::CreationPaused
+    );
 
     require!(
         !name.is_empty() && name.len() <= MAX_NAME_LEN,
@@ -127,6 +149,9 @@ pub fn handler(
     );
 
     let pool = &mut ctx.accounts.pool;
+    let success_fee_bps = ctx.accounts.config.success_fee_bps;
+    let creator_share_bps = ctx.accounts.config.creator_share_bps;
+    let fee_treasury = ctx.accounts.config.treasury;
     pool.creator = creator_key;
     pool.pool_id = pool_id;
     pool.collateral_mint = ctx.accounts.collateral_mint.key();
@@ -146,6 +171,9 @@ pub fn handler(
     pool.bump = ctx.bumps.pool;
     pool.name = fixed_bytes::<MAX_NAME_LEN>(&name);
     pool.description = fixed_bytes::<MAX_DESCRIPTION_LEN>(&description);
+    pool.success_fee_bps = success_fee_bps;
+    pool.creator_share_bps = creator_share_bps;
+    pool.fee_treasury = fee_treasury;
 
     Ok(())
 }

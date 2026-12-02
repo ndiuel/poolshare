@@ -3,9 +3,11 @@ const { BorshCoder, BN } = require('@anchor-lang/core');
 const { PublicKey } = require('@solana/web3.js');
 
 const coder = new BorshCoder(idl);
-console.log('Pool size (incl. discriminator):', coder.accounts.size('Pool'), 'expected 1071');
+console.log('Pool size (incl. discriminator):', coder.accounts.size('Pool'), 'expected 1107');
 console.log('Ticket size:', coder.accounts.size('Ticket'), 'expected 100');
 console.log('EntryMarker size:', coder.accounts.size('EntryMarker'), 'expected 73');
+console.log('Config size:', coder.accounts.size('Config'), 'expected 87');
+console.log('CreatorPass size:', coder.accounts.size('CreatorPass'), 'expected 50');
 
 const pk = PublicKey.default;
 const ix = coder.instruction.encode('create_pool', {

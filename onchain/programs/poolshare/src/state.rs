@@ -20,6 +20,12 @@ pub const MAX_DESCRIPTION_LEN: usize = 200;
 pub const POOL_SEED: &[u8] = b"pool";
 pub const TICKET_SEED: &[u8] = b"ticket";
 pub const ENTRY_SEED: &[u8] = b"entry";
+pub const CONFIG_SEED: &[u8] = b"config";
+pub const CREATOR_SEED: &[u8] = b"creator";
+
+/// Bounds for the configurable success fee and creator share.
+pub const MAX_SUCCESS_FEE_BPS: u16 = 1_000; // 10%
+pub const MAX_CREATOR_SHARE_BPS: u16 = 10_000; // 100%
 
 /// Pool status values stored in `Pool::status`.
 pub const STATUS_OPEN: u8 = 0;
@@ -89,6 +95,11 @@ pub struct Pool {
     pub winner_count: u32,
     pub finalized_tickets: u32,
     pub claimed_count: u32,
+    /// Snapshot of the success fee terms at pool creation. Later config changes
+    /// never touch a pool that already has entries.
+    pub success_fee_bps: u16,
+    pub creator_share_bps: u16,
+    pub fee_treasury: Pubkey,
     /// 0 Open, 1 Locked, 2 Resolving, 3 Settled, 4 Cancelled.
     pub status: u8,
     pub cancelled: bool,
@@ -113,6 +124,9 @@ impl Pool {
         + 4
         + 4
         + 4
+        + 2
+        + 2
+        + 32
         + 1
         + 1
         + 1
@@ -180,4 +194,39 @@ pub fn fixed_bytes<const N: usize>(value: &str) -> [u8; N] {
     let len = bytes.len().min(N);
     out[..len].copy_from_slice(&bytes[..len]);
     out
+}
+
+/// Program-wide, admin-mutable configuration. The admin is normally the
+/// program's deployer or a multisig. Changes apply to **new** pools only;
+/// existing pools snapshot their fee terms at creation.
+#[account]
+pub struct Config {
+    pub admin: Pubkey,
+    pub treasury: Pubkey,
+    pub creator_pass_price: u64,
+    pub success_fee_bps: u16,
+    pub creator_share_bps: u16,
+    pub pass_purchases_enabled: bool,
+    pub creation_paused: bool,
+    pub bump: u8,
+}
+
+impl Config {
+    pub const DATA_LEN: usize = 32 + 32 + 8 + 2 + 2 + 1 + 1 + 1;
+    pub const SPACE: usize = 8 + Self::DATA_LEN;
+}
+
+/// A lifetime host pass. Created by paying the configured price or granted by
+/// the admin. Revoking it blocks new pools but does not affect existing ones.
+#[account]
+pub struct CreatorPass {
+    pub wallet: Pubkey,
+    pub granted_at: i64,
+    pub revoked: bool,
+    pub bump: u8,
+}
+
+impl CreatorPass {
+    pub const DATA_LEN: usize = 32 + 8 + 1 + 1;
+    pub const SPACE: usize = 8 + Self::DATA_LEN;
 }

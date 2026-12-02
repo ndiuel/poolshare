@@ -29,6 +29,8 @@ pub enum SettlementError {
     Overflow,
     ZeroPayout,
     InsufficientVault,
+    InvalidFee,
+    InvalidCreatorShare,
 }
 
 /// The side a ticket picked for one leg. Bit `i` set means YES.
@@ -136,10 +138,43 @@ pub fn plan_claim(
     }
 }
 
+/// Maximum success fee the config can set (10%).
+pub const MAX_FEE_BPS: u16 = 1_000;
+/// Maximum creator share of the success fee (100%).
+pub const MAX_CREATOR_SHARE_BPS: u16 = 10_000;
+
+/// Split a gross payout into `(net, fee)`.
+///
+/// `charge` is false for refunds and cancellations: no fee is ever taken when
+/// there is no winner. The fee is floored, so the winner keeps the remainder.
+pub fn success_fee(
+    gross: u64,
+    fee_bps: u16,
+    charge: bool,
+) -> Result<(u64, u64), SettlementError> {
+    if !charge || fee_bps == 0 {
+        return Ok((gross, 0));
+    }
+    if fee_bps > MAX_FEE_BPS {
+        return Err(SettlementError::InvalidFee);
+    }
+    let fee = ((gross as u128 * fee_bps as u128) / 10_000) as u64;
+    Ok((gross - fee, fee))
+}
+
+/// Split a fee into `(creator_share, platform_share)`. The platform receives the
+/// integer-division remainder.
+pub fn split_fee(fee: u64, creator_share_bps: u16) -> Result<(u64, u64), SettlementError> {
+    if creator_share_bps > MAX_CREATOR_SHARE_BPS {
+        return Err(SettlementError::InvalidCreatorShare);
+    }
+    let creator = ((fee as u128 * creator_share_bps as u128) / 10_000) as u64;
+    Ok((creator, fee - creator))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
     fn outcomes(values: [u8; MAX_LEGS]) -> [u8; MAX_LEGS] {
         values
     }
@@ -230,5 +265,41 @@ mod tests {
         assert!(!is_final_claim(3, 3));
         assert!(claimers(0, 4).unwrap() == 4);
         assert!(claimers(2, 4).unwrap() == 2);
+    }
+
+    #[test]
+    fn success_fee_is_five_percent_and_only_on_winnings() {
+        assert_eq!(success_fee(100, 500, true).unwrap(), (95, 5));
+        assert_eq!(success_fee(10_000, 500, true).unwrap(), (9_500, 500));
+        assert_eq!(success_fee(100, 500, false).unwrap(), (100, 0));
+        assert_eq!(success_fee(100, 0, true).unwrap(), (100, 0));
+    }
+
+    #[test]
+    fn fee_rounds_in_the_winners_favour() {
+        // 5% of 1 is 0, so a tiny payout is not taxed.
+        assert_eq!(success_fee(1, 500, true).unwrap(), (1, 0));
+        // 5% of 100 is exact.
+        assert_eq!(success_fee(100, 500, true).unwrap(), (95, 5));
+    }
+
+    #[test]
+    fn fee_split_gives_the_platform_the_remainder() {
+        assert_eq!(split_fee(5, 5_000).unwrap(), (2, 3));
+        assert_eq!(split_fee(500, 5_000).unwrap(), (250, 250));
+        assert_eq!(split_fee(500, 10_000).unwrap(), (500, 0));
+        assert_eq!(split_fee(500, 0).unwrap(), (0, 500));
+    }
+
+    #[test]
+    fn rejects_out_of_range_fee_config() {
+        assert_eq!(
+            success_fee(100, 1_001, true).unwrap_err(),
+            SettlementError::InvalidFee
+        );
+        assert_eq!(
+            split_fee(5, 10_001).unwrap_err(),
+            SettlementError::InvalidCreatorShare
+        );
     }
 }

@@ -260,7 +260,7 @@ export function Discover() {
               <ShieldCheck size={13} className="text-[var(--color-lime)]" /> Non-custodial escrow
             </span>
             <span className="flex items-center gap-1.5">
-              <Split size={13} className="text-[var(--color-lime)]" /> Zero platform fee
+              <Split size={13} className="text-[var(--color-lime)]" /> Success fee only on winnings
             </span>
             <span className="flex items-center gap-1.5">
               <Target size={13} className="text-[var(--color-lime)]" /> Perfect tickets only
@@ -428,7 +428,7 @@ export function Discover() {
               icon: Split,
               step: '03',
               title: 'Be perfect, split it',
-              body: 'Every leg correct means you share the pot equally with the other perfect tickets. One miss and you are out.',
+              body: 'Every leg correct means you split the pot equally with the other perfect tickets, after a 5% success fee split with the host. One miss and you are out.',
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -452,7 +452,7 @@ export function Discover() {
         <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-[rgba(255,180,67,0.22)] bg-[rgba(255,180,67,0.05)] px-5 py-4 sm:flex-row sm:items-center">
           <p className="text-[13px] leading-relaxed text-[#ffd79a]">
             <strong className="font-semibold">If nobody is perfect, nobody wins — and everybody is refunded.</strong>{' '}
-            No fee is taken, no funds are kept. The vault returns to exactly zero.
+            No success fee is taken, no funds are kept. The vault returns to exactly zero.
           </p>
           <Link to="/rules" className="shrink-0">
             <Button variant="ghost" size="sm">

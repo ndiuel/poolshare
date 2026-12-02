@@ -4,9 +4,10 @@
 
 PoolShare is a social prediction pool for Solana. A pool is a parlay of 2–8 binary
 prediction markets. Every participant pays one fixed entry fee and calls YES or NO on
-every leg. Tickets that call **all** legs correctly split the entire pot equally. If
-nobody is perfect, every entry is refunded in full. No platform fee, no house edge, no
-odds, no leverage.
+every leg. Tickets that call **all** legs correctly split the pot equally, after a 5%
+success fee that is split between the host and the platform. If nobody is perfect,
+every entry is refunded in full and no fee is taken. No odds, no leverage, no fee on
+entries.
 
 Built for the **Solana Perps & Prediction Markets** hackathon.
 
@@ -16,13 +17,14 @@ Built for the **Solana Perps & Prediction Markets** hackathon.
 
 | Area | Status |
 |---|---|
-| Settlement core (integer money, ticket evaluation, equal split, refunds, dust sweep) | **Done**, 47 unit tests |
+| Settlement core (integer money, ticket evaluation, equal split, success fee, refunds, dust sweep) | **Done**, 52 unit tests |
 | Product UI (Discover, Create, Pool, Join, My Pools, Results, Rules) | **Done**, responsive |
 | Demo mode with 8 seeded scenarios (one winner, split, no winner, resolving, full, locked, cancelled) | **Done** |
 | Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (182 markets at time of writing) |
 | Wallet connect (Phantom), demo identity fallback | **Done** |
 | OrbitFlare JSON-RPC via a server-side proxy (key never in the bundle) | **Done** |
-| Anchor escrow program (`onchain/`) | **Compiles to SBF** (311 KB), 18 Rust tests, IDL validated byte-for-byte |
+| Anchor escrow program (`onchain/`) | **Compiles to SBF** (311 KB), 22 Rust tests, IDL validated byte-for-byte |
+| Configurable fees + host passes (`Config`, `CreatorPass`) | **On-chain**, admin-mutable, terms snapshotted per pool |
 | Devnet deployment | Blocked on devnet SOL for rent (~2.2 SOL) |
 | On-chain create/join/finalize/claim wired into the UI | **Next**, behind `VITE_POOLSHARE_PROGRAM_ID` |
 
@@ -46,13 +48,22 @@ the pool cards say `Demo escrow`. Nothing pretends a local mutation is a transac
 
 ## The rules, precisely
 
-```
-if perfect_tickets > 0:  payout = total_pool / perfect_tickets   (remainder to the last claimer)
-if perfect_tickets == 0: payout = entry_fee                       (every entry refunded)
+```text
+if perfect_tickets > 0:
+    fee  = gross_pool * 5%
+    net  = gross_pool - fee
+    payout = net / perfect_tickets          (remainder to the last claimer)
+    creator_share = fee * 50%               (paid to the host)
+    platform_share = fee - creator_share
+
+if perfect_tickets == 0:
+    payout = entry_fee                      (every entry refunded, no fee)
 ```
 
 Money is `bigint` base units end to end. No floating point touches a balance. The final
-claim sweeps integer-division dust, so the sum of all payouts equals the vault exactly.
+claim sweeps integer-division dust. The fee is charged only in split mode; a refund is
+always whole. The creator share, fee and treasury are snapshotted into the pool at
+creation, so a later config change never touches a pool that already has entries.
 
 Lifecycle: `OPEN → LOCKED → RESOLVING → SETTLED`, plus `CANCELLED`. Terminal states never
 reopen. Status is derived from the clock, entries and resolved legs, not trusted from a
@@ -117,7 +128,7 @@ npm run dev                  # http://localhost:5173 (also binds 0.0.0.0)
 ```
 
 ```bash
-npm test                     # 47 settlement/core tests
+npm test                     # 52 settlement/core tests
 npm run typecheck
 npm run build
 ```
@@ -157,20 +168,26 @@ Money is never a `number`.
 
 ## The escrow program
 
-`onchain/programs/poolshare` implements:
+`onchain/programs/poolshare` implements 13 instructions:
 
-- `create_pool` — validates legs against the PREDICT accounts, stores the vault PDA,
-- `join_pool` — transfers the entry fee, writes an immutable bitmap ticket,
+- `initialize_config` / `update_config` — admin-mutable fee, split, pass price, treasury,
+  pause and admin rotation; emits `ConfigUpdated`,
+- `purchase_creator_pass` / `grant_creator` / `revoke_creator` — lifetime host access,
+- `create_pool` — requires an active pass, validates legs against the PREDICT accounts,
+  snapshots the fee terms and stores the vault PDA,
+- `join_pool` — transfers the entry fee, writes an immutable bitmap ticket; the creator
+  cannot join,
 - `lock_pool` / `cancel_pool` / `refund_stale`,
 - `record_outcome` — permissionless, reads `resolved` + `winning_side` from the PREDICT
   account,
 - `finalize_tickets` — batched, permissionless winner count,
-- `claim` — equal split, refunds, final-claimer dust sweep.
+- `claim` — equal split after the success fee, host/platform shares, refunds and the
+  final-claimer dust sweep.
 
 See `onchain/README.md` for account layouts, offsets and deploy steps. The generated
 IDL is at `onchain/idl/poolshare.json`; `scripts/validate-idl.cjs` checks it against the
-Rust sizes (Pool 1071, Ticket 100, EntryMarker 73 bytes). Program id:
-`2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` (pending devnet deploy).
+Rust sizes (Pool 1107, Ticket 100, EntryMarker 73, Config 87, CreatorPass 50 bytes). Program
+id: `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` (pending devnet deploy).
 
 ---
 
@@ -188,7 +205,7 @@ Rust sizes (Pool 1071, Ticket 100, EntryMarker 73 bytes). Program id:
 ## Tests
 
 ```
-src/core/*.test.ts   47 passing
+src/core/*.test.ts   52 passing
 onchain/.../settlement.rs   Rust unit tests for bitmap scoring and payout math
 onchain/.../predict.rs      Rust unit tests for the PREDICT byte parser
 ```

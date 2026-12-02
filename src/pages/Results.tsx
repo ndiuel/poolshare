@@ -13,6 +13,7 @@ import { formatUsdc } from '@/core';
 import type { Side } from '@/core';
 import { useDemoStore } from '@/data/demoState';
 import { useMarketMap, usePoolView } from '@/data/hooks';
+import { DEMO_CONFIG } from '@/data/protocol';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
@@ -326,11 +327,26 @@ export function Results() {
               <Split size={11} /> The arithmetic
             </div>
             <div className="space-y-2 text-[12px]">
-              <Row label="Total pool" value={formatUsdc(view.balance)} />
+              <Row label="Gross pot" value={formatUsdc(view.balance)} />
               <Row label="Entries" value={`${view.tickets.length} × ${formatUsdc(pool.entryFee)}`} />
               <Row
                 label="Perfect tickets"
                 value={settlement ? String(view.winnerCount) : '—'}
+              />
+              <Row label="Success fee" value={settlement ? formatUsdc(settlement.fee) : '—'} />
+              <Row
+                label={`Host share (${DEMO_CONFIG.creatorShareBps / 100}%)`}
+                value={settlement ? formatUsdc(settlement.creatorFee) : '—'}
+              />
+              <Row
+                label="Platform share"
+                value={settlement ? formatUsdc(settlement.platformFee) : '—'}
+              />
+              <div className="my-2 h-px bg-[var(--color-line)]" />
+              <Row
+                label="Net to winners"
+                value={settlement ? formatUsdc(settlement.netPool) : '—'}
+                strong
               />
               <Row
                 label={settlement?.mode === 'split' ? 'Each winner' : 'Each refund'}
@@ -341,13 +357,11 @@ export function Results() {
                 label="Rounding remainder"
                 value={settlement ? formatUsdc(settlement.dust) : '—'}
               />
-              <div className="my-2 h-px bg-[var(--color-line)]" />
-              <Row label="Platform fee" value="$0.00" accent />
-              <Row
-                label="Distributed"
-                value={settlement ? formatUsdc(settlement.basePayout * BigInt(settlement.mode === 'split' ? settlement.winnerCount : settlement.participantCount) + settlement.dust) : '—'}
-              />
             </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-muted)]">
+              The success fee is charged only when at least one ticket is perfect. Refunds are
+              whole: no fee is taken when nobody wins.
+            </p>
             {settlement?.mode === 'split' ? (
               <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-muted)]">
                 The remainder is swept by the final claim, so the vault ends at exactly zero.
@@ -382,9 +396,10 @@ export function Results() {
           </Panel>
 
           <div className="rounded-xl border border-[var(--color-line)] bg-black/20 p-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
-            <span className="text-[var(--color-paper)]">No fees, ever.</span> The entire vault is
-            either split by perfect tickets or refunded to every entry. There is no house account to
-            pay.
+            <span className="text-[var(--color-paper)]">No fee on refunds.</span> Winners receive
+            the pot after a {DEMO_CONFIG.successFeeBps / 100}% success fee, split between the host
+            and PoolShare. If nobody is perfect, every entry is refunded in full and no fee is
+            taken.
           </div>
         </div>
       </div>

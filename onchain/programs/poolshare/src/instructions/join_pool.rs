@@ -60,6 +60,12 @@ pub fn handler(ctx: Context<JoinPool>, picks: u32) -> Result<()> {
     let pool_key = ctx.accounts.pool.key();
     let pool = &ctx.accounts.pool;
 
+    require_keys_neq!(
+        ctx.accounts.participant.key(),
+        pool.creator,
+        PoolError::CreatorCannotJoin
+    );
+
     require!(pool.status == STATUS_OPEN, PoolError::PoolNotOpen);
     require!(now < pool.entry_deadline, PoolError::EntryClosed);
     require!(

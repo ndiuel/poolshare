@@ -3,8 +3,8 @@
 ## One line
 
 A social pick'em pool for prediction markets: pick YES or NO on every leg of a parlay,
-and the tickets that call them all split the pot. No odds, no fees, refunds if nobody
-is perfect.
+and the tickets that call them all split the pot. No odds. Winners pay a 5% success fee,
+split with the host; refunds are whole.
 
 ## The problem
 
@@ -16,12 +16,15 @@ and where it does it is custodial or takes a rake.
 ## The product
 
 - **Create** a pool from 2–8 real binary markets, set one entry fee, a participant cap
-  and an entry deadline.
+  and an entry deadline. Creators need a lifetime host pass; they cannot enter their own
+  pools.
 - **Join** by paying the fixed fee and calling YES/NO on every leg. The ticket is a
   bitmap and is immutable once submitted. One ticket per wallet.
-- **Win** only by calling every leg. Perfect tickets split the whole vault equally.
-- **Refund** if nobody is perfect: every entry goes back, down to the last base unit.
-- **Zero** platform fee, creator fee or rake.
+- **Win** only by calling every leg. Perfect tickets split the pot equally, after a 5%
+  success fee that is split between the host and the platform.
+- **Refund** if nobody is perfect: every entry goes back in full, with no fee.
+- **No fee** on entries, losing tickets or refunds. Winners pay a 5% success fee, split
+  50/50 with the host. The fee is charged only when at least one perfect ticket exists.
 
 The rules are enforced by the settlement core (`src/core`) and, for the escrow, by the
 Anchor program in `onchain/`.
@@ -42,12 +45,23 @@ real markets; the UI shows live probabilities next to each leg.
 The product does not reimplement prediction markets. PREDICT is the venue; PoolShare is
 the social layer that composes its markets into pools.
 
+## Hosts and config
+
+Host passes are a one-time 20 USDC lifetime pass. Hosts choose the markets, set the
+terms and earn 50% of the 5% success fee; they cannot enter their own pools.
+
+The program admin can change the success fee, the creator split, the pass price, the
+treasury, pause new pool creation and rotate the admin at any time. Each pool snapshots
+its fee terms and treasury at creation, so a later change cannot alter a pool that
+already has entries. Outcomes are never admin-controlled.
+
 ## What is actually on-chain
 
 | Piece | State |
 |---|---|
-| Settlement math, ticket evaluation, equal split, dust sweep | Implemented, 47 TS tests + 18 Rust tests |
-| Anchor escrow program (`onchain/`) | Compiles to SBF, 311 KB, unit tested |
+| Settlement math, ticket evaluation, equal split, success fee, dust sweep | Implemented, 52 TS tests + 22 Rust tests |
+| Anchor escrow program (`onchain/`) | Compiles to SBF, 311 KB, 13 instructions, 22 Rust tests |
+| Config + host passes + success-fee split | Implemented and unit tested; IDL validated |
 | Devnet deployment | Pending devnet SOL for rent (~2.2 SOL) |
 | UI escrow wiring | Behind `VITE_POOLSHARE_PROGRAM_ID`; demo escrow is labelled |
 | PREDICT market reads | Live, via OrbitFlare JSON-RPC proxy |

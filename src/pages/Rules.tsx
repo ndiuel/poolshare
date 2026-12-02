@@ -12,9 +12,9 @@ export function Rules() {
         <span className="ps-serif-accent text-[var(--color-lime)]">No small print.</span>
       </h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--color-muted)]">
-        PoolShare is a prediction contest with a shared pot. You do not buy a position, you do not
-        trade against anyone, and the platform never takes a cut. Here is exactly how the money
-        moves.
+        PoolShare is a prediction contest with a shared pot. You do not buy a position and you do
+        not trade against anyone. Entries and refunds carry no fee; a success fee is charged only
+        when someone wins. Here is exactly how the money moves.
       </p>
 
       <section className="mt-12">
@@ -47,12 +47,13 @@ export function Rules() {
               <Check size={15} />
               <span className="text-sm font-semibold">If winners exist</span>
             </div>
-            <div className="mt-3 rounded-lg border border-[var(--color-line)] bg-black/30 px-3 py-2.5 font-mono text-[12px]">
-              payout = total_pool ÷ winners
+            <div className="mt-3 whitespace-pre-line rounded-lg border border-[var(--color-line)] bg-black/30 px-3 py-2.5 font-mono text-[12px]">
+              {'fee = gross × 5%\npayout = (gross − fee) ÷ winners'}
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
-              Every perfect ticket gets the same amount. A ticket that called an unlikely combination
-              is worth exactly as much as one that called the favourites. No odds, no multipliers.
+              Every perfect ticket gets the same net amount. The 5% success fee is split between
+              the host and PoolShare. A ticket that called an unlikely combination is worth exactly
+              as much as one that called the favourites. No odds, no multipliers.
             </p>
           </Panel>
 
@@ -65,8 +66,8 @@ export function Rules() {
               refund = entry_fee
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
-              Every ticket is refunded in full. The platform keeps nothing, the creator keeps nothing,
-              and no funds are stranded in the vault.
+              Every ticket is refunded in full. No success fee is taken, the platform and the host
+              keep nothing, and no funds are stranded in the vault.
             </p>
           </Panel>
         </div>
@@ -86,8 +87,53 @@ export function Rules() {
         </Panel>
       </section>
 
+      <section id="fees" className="mt-12 scroll-mt-24">
+        <SectionHeading kicker="03 · Fees & hosts" title="Only winners pay. The host shares." />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Panel className="p-5">
+            <div className="text-sm font-semibold">Success fee</div>
+            <div className="mt-3 rounded-lg border border-[var(--color-line)] bg-black/30 px-3 py-2.5 font-mono text-[12px]">
+              5% of winnings · 50% host / 50% platform
+            </div>
+            <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
+              Charged at claim on the winner&apos;s gross payout. If nobody is perfect, the fee is
+              zero and every entry is refunded in full. There is no fee on entry, on losing tickets,
+              or on refunds.
+            </p>
+          </Panel>
+
+          <Panel className="p-5">
+            <div className="text-sm font-semibold">Host pass</div>
+            <div className="mt-3 rounded-lg border border-[var(--color-line)] bg-black/30 px-3 py-2.5 font-mono text-[12px]">
+              20 USDC · lifetime · unlimited pools
+            </div>
+            <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
+              Hosts choose the markets, set the terms and promote the pool. They earn half of the
+              success fee. Hosts cannot enter their own pools, so hosting and playing stay separate.
+            </p>
+          </Panel>
+        </div>
+
+        <Panel className="mt-3 p-5">
+          <div className="flex items-start gap-3">
+            <Info size={16} className="mt-0.5 shrink-0 text-[var(--color-sky)]" />
+            <div>
+              <div className="text-sm font-semibold">Set on-chain, frozen per pool</div>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-muted)]">
+                The program admin can change the success fee, the split, the pass price, the
+                treasury, pause new pools, or rotate the admin at any time. Each pool snapshots its
+                fee terms and treasury at creation, so a later config change never touches a pool
+                that already has entries. Outcomes are read from PREDICT and cannot be set by the
+                admin.
+              </p>
+            </div>
+          </div>
+        </Panel>
+      </section>
+
       <section id="trust" className="mt-12 scroll-mt-24">
-        <SectionHeading kicker="03 · Trust" title="What is actually verified" />
+        <SectionHeading kicker="04 · Trust" title="What is actually verified" />
 
         <Panel className="p-5">
           <div className="flex items-center gap-2 text-[var(--color-lime)]">
@@ -131,15 +177,15 @@ export function Rules() {
       </section>
 
       <section className="mt-12">
-        <SectionHeading kicker="04 · Boundaries" title="What PoolShare is not" />
+        <SectionHeading kicker="05 · Boundaries" title="What PoolShare is not" />
         <div className="grid gap-2 sm:grid-cols-2">
           {[
             'Not a shared trading position — every ticket is individual',
             'Not odds-based — every winner gets the same share',
             'No leverage, no margin, no liquidation',
-            'No platform fee, no creator fee, no rake',
+            'No fee on entries or refunds; a disclosed success fee on winnings',
             'No ticket edits after submission',
-            'No second ticket per wallet in the same pool',
+            'No second ticket per wallet, and hosts cannot enter their own pool',
           ].map((item) => (
             <div
               key={item}
