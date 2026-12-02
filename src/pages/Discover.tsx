@@ -321,7 +321,7 @@ export function Discover() {
           action={
             <div className="hidden items-center gap-2 sm:flex">
               <Chip>{views.length} pools</Chip>
-              <Chip>{mode === 'live' ? 'Demo pools · live venue' : 'Demo fixtures'}</Chip>
+              <Chip>{mode === 'live' ? 'On-chain pools' : 'Demo fixtures'}</Chip>
             </div>
           }
         />

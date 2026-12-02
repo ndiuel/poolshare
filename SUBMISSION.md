@@ -63,7 +63,8 @@ already has entries. Outcomes are never admin-controlled.
 | Anchor escrow program (`onchain/`) | Deployed to devnet, 415 KB, 13 instructions, 22 Rust tests |
 | Config + host passes + success-fee split | Live on devnet; config initialized, host pass granted |
 | On-chain create + join | Verified end to end (pool `3PXW…fmhZ`) |
-| UI escrow wiring | Demo escrow is labelled; the on-chain client is the next step |
+| On-chain create/join/claim wired into the UI | Live mode signs with the connected wallet; demo mode is local |
+| Host pass gate + on-chain resolution controls | Wired (purchase, record, finalize, lock) |
 | PREDICT market reads | Live, via OrbitFlare JSON-RPC proxy |
 | Wallet | Phantom adapter; demo identity for the walkthrough |
 
@@ -99,8 +100,7 @@ adapter · `@pm-amm/sdk` · Anchor 0.31 · OrbitFlare RPC (server-side proxy).
 
 ## What's next
 
-- Wire the UI to the deployed program (create, join, claim) behind
-  `VITE_POOLSHARE_PROGRAM_ID`.
 - Add real pm-AMM swaps beside each leg ("trade your view") and optional creator-seeded
   liquidity, so the pool deepens the venue instead of only reading it.
 - Replace the authority-resolved outcome with an oracle adapter and a dispute window.
+- A creator analytics page and a curated featured list.

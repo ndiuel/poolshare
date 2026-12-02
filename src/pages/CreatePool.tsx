@@ -16,19 +16,22 @@ import { selectableMarkets } from '@/data/selectors';
 import type { MarketSummary } from '@/protocol/types';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { useDemoState, useLiveMarkets, useMarketMap } from '@/data/hooks';
-import { useDemoStore } from '@/data/demoState';
-import { DEMO_CONFIG } from '@/data/protocol';
+import { usePoolActions } from '@/data/actions';
+import { useCreatorPass, useOnChain, useProtocolConfig } from '@/data/chainHooks';
 import { useSettings } from '@/state/settings';
+import { ConnectButton } from '@/wallet/ConnectButton';
 import { useNow, formatCountdown, formatDateTime, shortAddress } from '@/lib/time';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
 import {
   Button,
+  Chip,
   Eyebrow,
   Field,
   Input,
   Panel,
   Skeleton,
+  Spinner,
   StatusPill,
   Textarea,
   WalletAvatar,
@@ -59,6 +62,7 @@ function PreviewCard({
   deadline,
   views,
   now,
+  successFeeBps,
 }: {
   name: string;
   description: string;
@@ -67,6 +71,7 @@ function PreviewCard({
   deadline: number;
   views: MarketSummary[];
   now: number;
+  successFeeBps: number;
 }) {
   return (
     <Panel className="overflow-hidden">
@@ -91,7 +96,7 @@ function PreviewCard({
             {formatUsdc(entryFee)} × {maxParticipants} entries
           </div>
           <div className="mt-1 text-[11px] text-[var(--color-muted)]">
-            winners receive {100 - DEMO_CONFIG.successFeeBps / 100}% after the success fee
+            winners receive {100 - successFeeBps / 100}% after the success fee
           </div>
         </div>
 
@@ -143,7 +148,10 @@ export function CreatePool() {
   const mode = useSettings((store) => store.mode);
   const setMode = useSettings((store) => store.setMode);
   const { markets: liveMarkets, isLoading: liveLoading, error: liveError } = useLiveMarkets();
-  const create = useDemoStore((store) => store.create);
+  const { create, purchasePass } = usePoolActions();
+  const onChain = useOnChain();
+  const { pass, isLoading: passLoading } = useCreatorPass(address, onChain);
+  const protocol = useProtocolConfig(onChain);
 
   const [step, setStep] = useState(0);
   const [name, setName] = useState(() => searchParams.get('name') ?? '');
@@ -160,6 +168,7 @@ export function CreatePool() {
   const [query, setQuery] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [buying, setBuying] = useState(false);
 
   const available = useMemo(
     () =>
@@ -244,14 +253,18 @@ export function CreatePool() {
     });
   }
 
-  function submit() {
+  async function submit() {
     if (!address) {
       toast.error('Connect a wallet to create a pool');
       return;
     }
+    if (onChain && !pass) {
+      toast.error('A host pass is required to create a pool');
+      return;
+    }
     if (!stepValid) return;
     setPublishing(true);
-    const result = create({
+    const result = await create({
       name: name.trim(),
       description: description.trim(),
       creator: address,
@@ -265,8 +278,101 @@ export function CreatePool() {
       toast.error(result.error);
       return;
     }
-    toast.success('Pool published');
+    if (!result.poolId) {
+      toast.error('Pool created but no address was returned');
+      return;
+    }
+    toast.success(onChain ? 'Pool created on devnet' : 'Pool published');
     navigate(`/pools/${result.poolId}`);
+  }
+
+  async function buyPass() {
+    setBuying(true);
+    const result = await purchasePass();
+    setBuying(false);
+    if (result.ok) toast.success('Host pass active');
+    else toast.error((result as { error: string }).error);
+  }
+
+  if (onChain && passLoading) {
+    return (
+      <div className="mx-auto max-w-xl">
+        <Panel className="mt-10 flex flex-col items-center gap-3 p-8 text-center">
+          <Spinner />
+          <p className="text-sm text-[var(--color-muted)]">Checking host access…</p>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (onChain && (!address || !pass)) {
+    return (
+      <div className="mx-auto max-w-xl">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-[12px] text-[var(--color-muted)] transition hover:text-[var(--color-paper)]"
+        >
+          <ArrowLeft size={13} /> All pools
+        </Link>
+
+        <Panel className="mt-5 overflow-hidden">
+          <div className="border-b border-[var(--color-line)] px-6 py-5">
+            <Eyebrow>Host access</Eyebrow>
+            <h1 className="ps-display mt-2 text-3xl">Become a host.</h1>
+            <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
+              Hosts choose the markets and set the terms. They earn a share of the success fee and
+              cannot enter their own pools.
+            </p>
+          </div>
+          <div className="p-6">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <Eyebrow className="mb-1">Lifetime pass</Eyebrow>
+                <div className="ps-num text-3xl leading-none text-[var(--color-lime)]">
+                  {formatUsdc(protocol.creatorPassPrice)}
+                </div>
+              </div>
+              <Chip>one-time</Chip>
+            </div>
+
+            <ul className="mt-5 space-y-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
+              <li className="flex gap-2">
+                <Check size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
+                Create unlimited pools while the program is live.
+              </li>
+              <li className="flex gap-2">
+                <Check size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
+                Earn {protocol.creatorShareBps / 100}% of the{' '}
+                {protocol.successFeeBps / 100}% success fee on winning payouts.
+              </li>
+              <li className="flex gap-2">
+                <Check size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
+                No fee on refunds. Hosts cannot enter their own pools.
+              </li>
+            </ul>
+
+            {!address ? (
+              <div className="mt-5">
+                <ConnectButton />
+              </div>
+            ) : protocol.passPurchasesEnabled ? (
+              <Button variant="lime" block className="mt-5" onClick={buyPass} loading={buying}>
+                Buy host pass · {formatUsdc(protocol.creatorPassPrice)}
+              </Button>
+            ) : (
+              <p className="mt-5 rounded-lg border border-[var(--color-line)] bg-black/25 px-3 py-2.5 text-[12px] text-[var(--color-muted)]">
+                Host pass purchases are disabled. Ask the program admin to grant your wallet a pass.
+              </p>
+            )}
+
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
+              The pass is enforced on-chain: without an active pass, <span className="font-mono">create_pool</span>{' '}
+              fails. The license is not refundable; the curator can revoke a pass for abuse.
+            </p>
+          </div>
+        </Panel>
+      </div>
+    );
   }
 
   return (
@@ -289,7 +395,8 @@ export function CreatePool() {
         <div className="text-right text-[11px] text-[var(--color-muted)]">
           <div className="ps-eyebrow mb-1">Escrow</div>
           <span className="ps-chip">
-            <span className="ps-dot text-[var(--color-amber)]" /> Demo simulation
+            <span className={cn('ps-dot', onChain ? 'text-[var(--color-lime)]' : 'text-[var(--color-amber)]')} />
+            {onChain ? 'On-chain escrow' : 'Demo simulation'}
           </span>
         </div>
       </div>
@@ -661,8 +768,8 @@ export function CreatePool() {
                 <div className="text-[12px] leading-relaxed text-[var(--color-muted)]">
                   <div className="font-semibold text-[var(--color-paper)]">Host pass · active</div>
                   You host this pool and cannot enter it. You earn{' '}
-                  {DEMO_CONFIG.creatorShareBps / 100}% of the{' '}
-                  {DEMO_CONFIG.successFeeBps / 100}% success fee on winning payouts. There is no fee
+                  {protocol.creatorShareBps / 100}% of the{' '}
+                  {protocol.successFeeBps / 100}% success fee on winning payouts. There is no fee
                   on refunds.
                 </div>
               </div>
@@ -676,7 +783,7 @@ export function CreatePool() {
                 />
                 <span className="text-[12px] leading-relaxed text-[var(--color-muted)]">
                   I understand that only tickets with <strong className="text-[var(--color-paper)]">every leg correct</strong> win,
-                  that winners split the pot equally <strong className="text-[var(--color-paper)]">after a {DEMO_CONFIG.successFeeBps / 100}% success fee</strong> split with the host,
+                  that winners split the pot equally <strong className="text-[var(--color-paper)]">after a {protocol.successFeeBps / 100}% success fee</strong> split with the host,
                   and that if nobody is perfect every entry is refunded in full with no fee.
                 </span>
               </label>
@@ -684,9 +791,9 @@ export function CreatePool() {
               <div className="flex items-start gap-3 rounded-xl border border-[rgba(255,180,67,0.25)] bg-[rgba(255,180,67,0.05)] p-4">
                 <Info size={15} className="mt-0.5 shrink-0 text-[var(--color-amber)]" />
                 <p className="text-[12px] leading-relaxed text-[#ffd79a]/85">
-                  Demo escrow is active. Publishing creates a local pool with simulated funds — it
-                  does not send a transaction. When the escrow program is deployed, this step becomes
-                  a signed <span className="font-mono">create_pool</span> call with the same inputs.
+                  {onChain
+                    ? 'Publishing signs a create_pool transaction against the deployed escrow program. The entry fee is paid by participants when they join, not now.'
+                    : 'Demo escrow is active. Publishing creates a local pool with simulated funds; it does not send a transaction.'}
                 </p>
               </div>
             </div>
@@ -710,7 +817,7 @@ export function CreatePool() {
                 Continue <ArrowRight size={14} />
               </Button>
             ) : (
-              <Button variant="lime" onClick={submit} disabled={!stepValid || publishing} loading={publishing}>
+              <Button variant="lime" onClick={submit} disabled={!stepValid || publishing || (onChain && !pass)} loading={publishing}>
                 Publish pool
               </Button>
             )}
@@ -726,6 +833,7 @@ export function CreatePool() {
             deadline={deadline}
             views={chosen}
             now={now}
+            successFeeBps={protocol.successFeeBps}
           />
 
           <Panel className="mt-3 p-4">

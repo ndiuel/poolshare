@@ -35,6 +35,12 @@ export interface Pool {
   cancelled: boolean;
   /** Editorial flag for the Discover hero. */
   featured?: boolean;
+  /** On-chain PDA when escrow === 'onchain'. */
+  address?: string;
+  /** Fee terms snapshotted into the pool at creation. */
+  successFeeBps?: number;
+  creatorShareBps?: number;
+  feeTreasury?: string;
 }
 
 export interface Ticket {
@@ -47,6 +53,11 @@ export interface Ticket {
   createdAt: number;
   claimed: boolean;
   payout?: bigint;
+  /** On-chain ticket PDA when the pool is on-chain. */
+  address?: string;
+  index?: number;
+  finalized?: boolean;
+  isWinner?: boolean;
 }
 
 export type LegOutcome = Side;

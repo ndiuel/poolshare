@@ -18,6 +18,9 @@ export interface PoolView {
   myPayout: bigint | null;
   claimedCount: number;
   eligibleCount: number;
+  /** Live venue state for each leg, when the pool is on-chain. */
+  marketStates?: { resolved: boolean; winningSide: 0 | 1 | 2 }[];
+  finalizedTickets?: number;
 }
 
 function outcomesFor(state: DemoState, pool: Pool): (Side | null)[] {
@@ -47,14 +50,16 @@ function settlementFor(
   }
   const balance = poolBalance(pool.entryFee, tickets.length);
   const winnerCount = status === 'CANCELLED' ? 0 : countPerfectTickets(tickets, outcomes);
+  const successFeeBps = pool.successFeeBps ?? DEMO_CONFIG.successFeeBps;
+  const creatorShareBps = pool.creatorShareBps ?? DEMO_CONFIG.creatorShareBps;
   return {
     settlement: computeSettlement(
       balance,
       winnerCount,
       tickets.length,
       pool.entryFee,
-      status === 'CANCELLED' ? 0 : DEMO_CONFIG.successFeeBps,
-      DEMO_CONFIG.creatorShareBps,
+      status === 'CANCELLED' ? 0 : successFeeBps,
+      creatorShareBps,
     ),
     winnerCount,
   };

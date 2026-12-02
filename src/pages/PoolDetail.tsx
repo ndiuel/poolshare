@@ -17,6 +17,7 @@ import { formatUsdc, formatUsdcCompact } from '@/core';
 import type { Side } from '@/core';
 import { useMarketMap, usePoolView } from '@/data/hooks';
 import { useDemoStore } from '@/data/demoState';
+import { usePoolActions } from '@/data/actions';
 import { DEMO_CONFIG } from '@/data/protocol';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { cn } from '@/lib/cn';
@@ -33,6 +34,7 @@ import {
   WalletAvatar,
 } from '@/components/ui';
 import { CategoryTag } from '@/components/LegRow';
+import { ChainControls } from '@/components/ChainControls';
 import { NotFound } from './NotFound';
 
 function PickDot({ side }: { side: Side | null }) {
@@ -122,11 +124,19 @@ function DemoControls({ poolId, view }: { poolId: string; view: ReturnType<typeo
 
 export function PoolDetail() {
   const { poolId } = useParams();
-  const { view, now } = usePoolView(poolId);
+  const { view, now, loading } = usePoolView(poolId);
   const markets = useMarketMap();
   const { address } = useActiveWallet();
-  const claim = useDemoStore((store) => store.claim);
+  const { claim } = usePoolActions();
   const [showAll, setShowAll] = useState(false);
+
+  if (loading && !view) {
+    return (
+      <Panel className="mx-auto mt-10 max-w-xl p-8 text-center text-sm text-[var(--color-muted)]">
+        Loading pool from devnet…
+      </Panel>
+    );
+  }
 
   if (!view) return <NotFound />;
 
@@ -345,6 +355,7 @@ export function PoolDetail() {
           </Panel>
 
           <DemoControls poolId={pool.id} view={view} />
+          <ChainControls view={view} />
         </div>
 
         {/* sidebar */}
@@ -452,11 +463,11 @@ export function PoolDetail() {
                   <Button
                     variant="lime"
                     block
-                    onClick={() => {
+                    onClick={async () => {
                       if (!myTicket) return;
-                      const result = claim(myTicket.id, view.myPayout!);
+                      const result = await claim(view, myTicket.id);
                       if (result.ok) toast.success(`Claimed ${formatUsdc(view.myPayout!)}`);
-                      else toast.error(result.error);
+                      else toast.error((result as { error: string }).error);
                     }}
                   >
                     Claim {formatUsdc(view.myPayout)}
@@ -493,7 +504,7 @@ export function PoolDetail() {
               </li>
               <li className="flex gap-2">
                 <Lock size={13} className="mt-0.5 shrink-0 text-[var(--color-muted)]" />
-                No fee on refunds. Winners pay a {DEMO_CONFIG.successFeeBps / 100}% success fee,
+                No fee on refunds. Winners pay a {(pool.successFeeBps ?? DEMO_CONFIG.successFeeBps) / 100}% success fee,
                 split with the host.
               </li>
             </ul>

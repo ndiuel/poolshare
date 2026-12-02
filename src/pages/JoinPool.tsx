@@ -12,6 +12,7 @@ import {
 import { formatUsdc, netAfterFee } from '@/core';
 import type { Side } from '@/core';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
+import { usePoolActions } from '@/data/actions';
 import { useDemoStore } from '@/data/demoState';
 import { useMarketMap, usePoolView } from '@/data/hooks';
 import { DEMO_CONFIG } from '@/data/protocol';
@@ -34,18 +35,27 @@ import { NotFound } from './NotFound';
 export function JoinPool() {
   const { poolId } = useParams();
   const navigate = useNavigate();
-  const { view, now } = usePoolView(poolId);
+  const { view, now, loading } = usePoolView(poolId);
   const markets = useMarketMap();
   const { address, demo } = useActiveWallet();
-  const join = useDemoStore((store) => store.join);
+  const { join } = usePoolActions();
 
   const [picks, setPicks] = useState<(Side | null)[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  if (loading && !view) {
+    return (
+      <Panel className="mx-auto mt-10 max-w-xl p-8 text-center text-sm text-[var(--color-muted)]">
+        Loading pool from devnet…
+      </Panel>
+    );
+  }
+
   if (!view) return <NotFound />;
 
   const { pool, status, myTicket } = view;
+  const feeBps = pool.successFeeBps ?? DEMO_CONFIG.successFeeBps;
   const normalizedPicks =
     picks.length === pool.legs.length ? picks : Array.from({ length: pool.legs.length }, () => null);
   const complete = normalizedPicks.every((pick) => pick !== null);
@@ -70,10 +80,10 @@ export function JoinPool() {
     );
   }
 
-  function submit() {
+  async function submit() {
     if (!address || !complete) return;
     setSubmitting(true);
-    const result = join(pool.id, address, normalizedPicks as Side[]);
+    const result = await join(view!, normalizedPicks as Side[]);
     setSubmitting(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -311,7 +321,7 @@ export function JoinPool() {
                 <span className="text-[var(--color-muted)]">Net if you win alone</span>
                 <span className="ps-num text-[var(--color-lime)]">
                   {formatUsdc(
-                    netAfterFee(view.balance + pool.entryFee, DEMO_CONFIG.successFeeBps),
+                    netAfterFee(view.balance + pool.entryFee, feeBps),
                   )}
                 </span>
               </div>
@@ -322,9 +332,9 @@ export function JoinPool() {
                 </span>
               </div>
               <p className="mt-2 text-[10px] leading-relaxed text-[var(--color-muted)]">
-                Winners receive {100 - DEMO_CONFIG.successFeeBps / 100}% of the pot. A{' '}
-                {DEMO_CONFIG.successFeeBps / 100}% success fee is split between the host and
-                PoolShare. If nobody wins, there is no fee and every entry is refunded in full.
+                Winners receive {100 - feeBps / 100}% of the pot. A {feeBps / 100}% success fee is
+                split between the host and PoolShare. If nobody wins, there is no fee and every
+                entry is refunded in full.
               </p>
 
               {!address ? (
@@ -361,7 +371,7 @@ export function JoinPool() {
               <Info size={13} className="mt-0.5 shrink-0 text-[var(--color-amber)]" />
               {view.pool.escrow === 'demo'
                 ? 'Demo escrow: confirming simulates the entry locally and does not move funds.'
-                : 'Your wallet will ask you to sign the USDC transfer and the entry transaction.'}
+                : 'Your wallet will sign the USDC transfer and the join_pool transaction. The ticket is immutable after it lands.'}
             </div>
           </Panel>
         </div>

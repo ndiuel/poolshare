@@ -26,7 +26,7 @@ Built for the **Solana Perps & Prediction Markets** hackathon.
 | Anchor escrow program (`onchain/`) | **Deployed to devnet** (`2F6Q…ZSTa`), 415 KB, 22 Rust tests |
 | Config + host passes + success-fee split | **Live on devnet**; config initialized, host pass granted |
 | On-chain create + join | **Verified end to end** on devnet (pool `3PXW…fmhZ`) |
-| On-chain create/join/claim wired into the UI | **Next**, behind `VITE_POOLSHARE_PROGRAM_ID` |
+| On-chain create/join/claim wired into the UI | **Done** in live mode (Phantom-signed); demo mode stays local |
 
 The app is honest about the boundary: the demo bar says when escrow is simulated, and
 the pool cards say `Demo escrow`. Nothing pretends a local mutation is a transaction.
@@ -161,8 +161,13 @@ onchain/            Anchor escrow program (Rust), spec, README
 api/rpc.js          server-side OrbitFlare proxy
 ```
 
-State: TanStack Query for venue reads, Zustand for the demo repository and settings.
-Money is never a `number`.
+State: TanStack Query for venue and chain reads, Zustand for the demo repository and
+settings. Money is never a `number`.
+
+Switch the header to **Live** to use the deployed program: it reads `Config`, pools and
+tickets from devnet, and signs `create_pool`, `join_pool`, `purchase_creator_pass`,
+`record_outcome`, `finalize_tickets` and `claim` with the connected wallet. **Demo** mode
+is the local fixture walkthrough.
 
 ---
 
@@ -196,11 +201,12 @@ granted. A real create + join cycle was verified on devnet in pool
 
 ## Known limitations
 
-- On-chain escrow is not yet wired to the UI; pools currently run on the labelled demo
-  repository. The program source is complete and is being compiled/deployed.
+- On-chain escrow is live on devnet. **Demo mode** is a local simulation with fixture
+  markets; **Live mode** reads PREDICT and the escrow program, and signs create / join /
+  claim transactions with the connected wallet.
 - PREDICT resolution is authority-controlled (above).
-- The escrow program is unaudited.
-- Demo pools are fixtures; live markets are real. The UI states which is which.
+- The escrow program is unaudited. The host pass and fee config are admin-mutable; each
+  pool snapshots its terms at creation.
 - The free RPC tier is rate-limited; the app batches reads and polls slowly.
 
 ---

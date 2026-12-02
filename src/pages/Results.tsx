@@ -14,6 +14,7 @@ import type { Side } from '@/core';
 import { useDemoStore } from '@/data/demoState';
 import { useMarketMap, usePoolView } from '@/data/hooks';
 import { DEMO_CONFIG } from '@/data/protocol';
+import { usePoolActions } from '@/data/actions';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
@@ -28,15 +29,24 @@ import {
 } from '@/components/ui';
 import { TicketCard } from '@/components/TicketCard';
 import { CategoryTag } from '@/components/LegRow';
+import { ChainControls } from '@/components/ChainControls';
 import { NotFound } from './NotFound';
 
 export function Results() {
   const { poolId } = useParams();
-  const { view, now } = usePoolView(poolId);
+  const { view, now, loading } = usePoolView(poolId);
   const markets = useMarketMap();
   const { address } = useActiveWallet();
+  const { claim } = usePoolActions();
   const resolveLeg = useDemoStore((store) => store.resolveLeg);
-  const claim = useDemoStore((store) => store.claim);
+
+  if (loading && !view) {
+    return (
+      <Panel className="mx-auto mt-10 max-w-xl p-8 text-center text-sm text-[var(--color-muted)]">
+        Loading results from devnet…
+      </Panel>
+    );
+  }
 
   if (!view) return <NotFound />;
 
@@ -169,11 +179,11 @@ export function Results() {
                 claimable={Boolean(view.myPayout)}
                 poolId={pool.id}
                 refundMode={view.settlement?.mode === 'refund'}
-                onClaim={() => {
-                  if (!view.myPayout) return;
-                  const result = claim(myTicket.id, view.myPayout);
+                onClaim={async () => {
+                  if (!view.myPayout || !myTicket) return;
+                  const result = await claim(view, myTicket.id);
                   if (result.ok) toast.success(`Claimed ${formatUsdc(view.myPayout)}`);
-                  else toast.error(result.error);
+                  else toast.error((result as { error: string }).error);
                 }}
               />
             ) : (
@@ -280,6 +290,8 @@ export function Results() {
               ) : null}
             </Panel>
           ) : null}
+
+          <ChainControls view={view} />
 
           {/* demo resolution */}
           {view.pool.escrow === 'demo' && !settled && !cancelled ? (
@@ -397,9 +409,9 @@ export function Results() {
 
           <div className="rounded-xl border border-[var(--color-line)] bg-black/20 p-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
             <span className="text-[var(--color-paper)]">No fee on refunds.</span> Winners receive
-            the pot after a {DEMO_CONFIG.successFeeBps / 100}% success fee, split between the host
-            and PoolShare. If nobody is perfect, every entry is refunded in full and no fee is
-            taken.
+            the pot after a {(pool.successFeeBps ?? DEMO_CONFIG.successFeeBps) / 100}% success fee,
+            split between the host and PoolShare. If nobody is perfect, every entry is refunded in
+            full and no fee is taken.
           </div>
         </div>
       </div>

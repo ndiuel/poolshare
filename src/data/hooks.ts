@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useDemoStore } from '@/data/demoState';
 import { allPoolViews, findPoolView, type PoolView } from '@/data/selectors';
+import { useChainPools, useOnChain } from '@/data/chainHooks';
 import { useSettings } from '@/state/settings';
 import { useNow } from '@/lib/time';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
@@ -34,27 +35,51 @@ export function useLiveMarkets() {
   };
 }
 
-export function usePoolViews(): { views: PoolView[]; now: number; wallet: string | null } {
+export function usePoolViews(): {
+  views: PoolView[];
+  now: number;
+  wallet: string | null;
+  loading: boolean;
+} {
   const state = useDemoState();
   const { address } = useActiveWallet();
   const now = useNow(1000);
-  const views = useMemo(() => allPoolViews(state, address, now), [state, address, now]);
-  return { views, now, wallet: address };
+  const onChain = useOnChain();
+  const chain = useChainPools(onChain);
+  const demoViews = useMemo(
+    () => allPoolViews(state, address, now),
+    [state, address, now],
+  );
+  return {
+    views: onChain ? chain.views : demoViews,
+    now,
+    wallet: address,
+    loading: onChain ? chain.isLoading : false,
+  };
 }
 
 export function usePoolView(poolId: string | undefined): {
   view: PoolView | null;
   now: number;
   wallet: string | null;
+  loading: boolean;
 } {
   const state = useDemoState();
   const { address } = useActiveWallet();
   const now = useNow(1000);
-  const view = useMemo(
-    () => (poolId ? findPoolView(state, poolId, address, now) : null),
-    [state, poolId, address, now],
-  );
-  return { view, now, wallet: address };
+  const onChain = useOnChain();
+  const chain = useChainPools(onChain);
+  const view = useMemo(() => {
+    if (!poolId) return null;
+    if (onChain) return chain.views.find((entry) => entry.pool.id === poolId) ?? null;
+    return findPoolView(state, poolId, address, now);
+  }, [state, poolId, address, now, onChain, chain.views]);
+  return {
+    view,
+    now,
+    wallet: address,
+    loading: onChain ? chain.isLoading : false,
+  };
 }
 
 /** Fixture markets plus live venue markets, keyed by id. */

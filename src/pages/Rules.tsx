@@ -230,10 +230,10 @@ export function Rules() {
             </div>
           </div>
           <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
-            The program is live and has been exercised with real <span className="font-mono">create_pool</span>{' '}
-            and <span className="font-mono">join_pool</span> transactions. This build still uses
-            labelled simulated escrow for the product walkthrough while the client transaction layer
-            is wired; the program, config and host pass are already on devnet.
+            Live mode is wired to the deployed program: create, join, record, finalize and claim are
+            signed transactions. Demo mode is a local simulation. The program has also been
+            exercised with real <span className="font-mono">create_pool</span> and{' '}
+            <span className="font-mono">join_pool</span> transactions.
           </p>
         </Panel>
       </section>

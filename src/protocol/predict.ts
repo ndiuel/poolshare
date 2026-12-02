@@ -2,7 +2,7 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { PmAmmClient, decodeName } from '@pm-amm/sdk';
 import type { MarketCategory, MarketSummary } from './types';
 import { predictMarketState } from './marketState';
-import { DEVNET_USDC_MINT, PREDICT_PROGRAM_ID, RPC_URL } from '@/state/settings';
+import { DEVNET_USDC_MINT, PREDICT_PROGRAM_ID } from '@/state/settings';
 
 const PROGRAM = new PublicKey(PREDICT_PROGRAM_ID);
 const COLLATERAL = new PublicKey(DEVNET_USDC_MINT);
@@ -18,16 +18,8 @@ const DISCOVERY_RPC_URL =
   (import.meta.env.VITE_DISCOVERY_RPC as string | undefined)?.trim() ||
   'https://api.devnet.solana.com';
 
-let connection: Connection | null = null;
-let client: PmAmmClient | null = null;
 let discoveryConnection: Connection | null = null;
 let discoveryClient: PmAmmClient | null = null;
-
-function getClient(): PmAmmClient {
-  if (!connection) connection = new Connection(RPC_URL, 'confirmed');
-  if (!client) client = PmAmmClient.readOnly(connection, PROGRAM, COLLATERAL);
-  return client;
-}
 
 function getDiscoveryClient(): PmAmmClient {
   if (!discoveryConnection) discoveryConnection = new Connection(DISCOVERY_RPC_URL, 'confirmed');
@@ -95,7 +87,7 @@ export async function fetchPredictMarkets(): Promise<MarketSummary[]> {
 }
 
 export async function fetchPredictMarket(address: string): Promise<MarketSummary | null> {
-  const market = await getClient().fetchMarket(new PublicKey(address));
+  const market = await getDiscoveryClient().fetchMarket(new PublicKey(address));
   if (!market) return null;
   const now = Math.floor(Date.now() / 1000);
   const question = decodeName(market.name).trim();

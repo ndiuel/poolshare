@@ -56,10 +56,10 @@ function DemoBar() {
           <span className="font-mono uppercase tracking-wider text-[var(--color-sky)]">Live</span>
           {HAS_CUSTOM_RPC ? <span className="ps-chip">OrbitFlare RPC</span> : null}
           <span className="hidden sm:inline">
-            PREDICT devnet markets are live. The escrow program is deployed; this build uses labelled
-            simulated escrow.
+            PREDICT devnet markets are live. Pools are on-chain; your wallet signs the entry and
+            claim.
           </span>
-          <span className="sm:hidden">PREDICT markets · program deployed</span>
+          <span className="sm:hidden">PREDICT markets · on-chain pools</span>
           <Link
             to="/create"
             className="ml-auto shrink-0 underline decoration-[var(--color-line-2)] underline-offset-4 hover:text-[var(--color-paper)]"
@@ -77,7 +77,7 @@ function DemoBar() {
         <span className="ps-dot ps-dot-live text-[var(--color-lime)]" />
         <span className="font-mono uppercase tracking-wider text-[var(--color-lime)]">Demo</span>
         <span className="hidden sm:inline">
-          Fixture markets and simulated escrow. The escrow program is live on devnet.
+          Fixture markets and simulated escrow. Switch to Live for on-chain pools.
         </span>
         <span className="sm:hidden">Simulated escrow.</span>
         <button

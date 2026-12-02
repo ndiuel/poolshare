@@ -5,6 +5,7 @@ import { formatUsdc, formatUsdcCompact } from '@/core';
 import { usePoolViews } from '@/data/hooks';
 import { myPools } from '@/data/selectors';
 import { useDemoStore } from '@/data/demoState';
+import { usePoolActions } from '@/data/actions';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
 import { useSettings } from '@/state/settings';
 import { cn } from '@/lib/cn';
@@ -29,7 +30,7 @@ export function MyPools() {
   const { views, now, wallet } = usePoolViews();
   const { address, demo } = useActiveWallet();
   const mode = useSettings((state) => state.mode);
-  const claim = useDemoStore((store) => store.claim);
+  const { claim } = usePoolActions();
   const [tab, setTab] = useState<Tab>('all');
 
   if (!address) {
@@ -139,11 +140,11 @@ export function MyPools() {
                     claimable
                     poolId={view.pool.id}
                     refundMode={view.settlement?.mode === 'refund'}
-                    onClaim={() => {
+                    onClaim={async () => {
                       if (!view.myPayout) return;
-                      const result = claim(view.myTicket!.id, view.myPayout);
+                      const result = await claim(view, view.myTicket!.id);
                       if (result.ok) toast.success(`Claimed ${formatUsdc(view.myPayout)}`);
-                      else toast.error(result.error);
+                      else toast.error((result as { error: string }).error);
                     }}
                   />
                 </div>
