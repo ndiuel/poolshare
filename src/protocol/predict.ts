@@ -9,10 +9,9 @@ const COLLATERAL = new PublicKey(USDC_MINT);
 const DEFAULT_GROUP = '11111111111111111111111111111111';
 
 /**
- * Market discovery scans every market account. The OrbitFlare free plan aborts
- * large getProgramAccounts scans, so discovery uses a dedicated endpoint that
- * supports them, while everything else — balances, account reads, sends — goes
- * through the configured RPC (OrbitFlare).
+ * Market reads use the public discovery endpoint. The OrbitFlare free plan
+ * rate-limits whole-account scans, so the escrow reads and market discovery
+ * stay here while wallet balance and signed sends go through OrbitFlare.
  */
 let discoveryConnection: Connection | null = null;
 let discoveryClient: PmAmmClient | null = null;
