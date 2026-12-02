@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, PlusCircle, Ticket as TicketIcon, Trophy, Wallet } from 'lucide-react';
 import { formatUsdc, formatUsdcCompact } from '@/core';
@@ -70,14 +70,10 @@ export function MyPools() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Eyebrow className="mb-2">Your record</Eyebrow>
-          <h1 className="ps-display text-[clamp(2rem,4.6vw,3rem)]">
-            My pools.
-            <br />
-            <span className="ps-serif-accent text-[var(--color-lime)]">Every ticket, accounted for.</span>
-          </h1>
+          <Eyebrow className="mb-1">Account</Eyebrow>
+          <h1 className="ps-display text-2xl">My pools</h1>
         </div>
         <Link to="/create">
           <Button variant="primary">
@@ -111,8 +107,8 @@ export function MyPools() {
       {mine.claimable.length > 0 ? (
         <section className="mt-10">
           <SectionHeading
-            kicker="Ready to claim"
-            title="The pot is waiting"
+            kicker="Claimable"
+            title="Ready to claim"
             description="Settlement is final for these pools. Claim to move your share out of escrow."
           />
           <div className="grid gap-3 lg:grid-cols-2">
@@ -191,7 +187,7 @@ export function MyPools() {
               title={emptyTitle(tab)}
               description={emptyBody(tab)}
               action={
-                <Link to={tab === 'created' ? '/create' : '/'}>
+                <Link to={tab === 'created' ? '/create' : '/pools'}>
                   <Button variant="primary" size="sm">
                     {tab === 'created' ? 'Create a pool' : 'Find a pool'} <ArrowRight size={13} />
                   </Button>
@@ -262,10 +258,11 @@ function emptyBody(tab: Tab): string {
     case 'won':
       return 'Winning requires every leg to land. Browse the open pools and make your read.';
     case 'claimable':
-      return 'When a pool settles with a perfect ticket — or refunds everyone — your share appears here.';
+      return 'When a pool settles with a perfect ticket â€” or refunds everyone â€” your share appears here.';
     case 'awaiting':
       return 'Pools you have entered that are still locked or resolving will show up here.';
     default:
       return 'Join a pool or create one. Your tickets and results live on this page.';
   }
 }
+

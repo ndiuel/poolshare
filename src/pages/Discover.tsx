@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   ListChecks,
-  Search,
   ShieldCheck,
   Split,
   Target,
@@ -13,16 +12,21 @@ import {
 } from 'lucide-react';
 import { formatUsdc, formatUsdcCompact } from '@/core';
 import type { PoolView } from '@/data/selectors';
-import { usePoolViews, useLiveMarkets } from '@/data/hooks';
+import { useLiveMarkets, usePoolViews } from '@/data/hooks';
 import { useSettings } from '@/state/settings';
 import { CATEGORY_TONE, type MarketSummary } from '@/protocol/types';
 import { formatCountdown, formatDateTime } from '@/lib/time';
-import { cn } from '@/lib/cn';
-import { Button, Chip, EmptyState, Eyebrow, Panel, ProbBar, SectionHeading, Select, Skeleton, StatusPill } from '@/components/ui';
+import {
+  Button,
+  Chip,
+  Eyebrow,
+  Panel,
+  ProbBar,
+  SectionHeading,
+  Skeleton,
+  StatusPill,
+} from '@/components/ui';
 import { PoolCard } from '@/components/PoolCard';
-
-type Filter = 'all' | 'open' | 'locked' | 'resolving' | 'settled';
-type Sort = 'closing' | 'pot' | 'newest';
 
 function FeaturedSpotlight({ view, now }: { view: PoolView; now: number }) {
   const { pool } = view;
@@ -160,9 +164,6 @@ export function Discover() {
   const { views, now } = usePoolViews();
   const mode = useSettings((state) => state.mode);
   const { markets: liveMarkets, isLoading: liveLoading } = useLiveMarkets();
-  const [filter, setFilter] = useState<Filter>('all');
-  const [sort, setSort] = useState<Sort>('closing');
-  const [query, setQuery] = useState('');
 
   const featured =
     views.find((view) => view.pool.featured && view.status === 'OPEN') ??
@@ -182,45 +183,10 @@ export function Discover() {
     };
   }, [views]);
 
-  const filtered = useMemo(() => {
-    const statusMap: Record<Exclude<Filter, 'all'>, PoolView['status']> = {
-      open: 'OPEN',
-      locked: 'LOCKED',
-      resolving: 'RESOLVING',
-      settled: 'SETTLED',
-    };
-    const needle = query.trim().toLowerCase();
-    const list = views.filter((view) => {
-      if (filter !== 'all' && view.status !== statusMap[filter]) return false;
-      if (!needle) return true;
-      return (
-        view.pool.name.toLowerCase().includes(needle) ||
-        view.pool.description.toLowerCase().includes(needle) ||
-        view.pool.legs.some((leg) => leg.question.toLowerCase().includes(needle))
-      );
-    });
-
-    const sorted = [...list];
-    if (sort === 'pot') sorted.sort((a, b) => Number(b.balance - a.balance));
-    else if (sort === 'newest') sorted.sort((a, b) => b.pool.createdAt - a.pool.createdAt);
-    else
-      sorted.sort((a, b) => {
-        const rank: Record<PoolView['status'], number> = {
-          OPEN: 0,
-          LOCKED: 1,
-          RESOLVING: 2,
-          SETTLED: 3,
-          CANCELLED: 4,
-        };
-        if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
-        return a.pool.entryDeadline - b.pool.entryDeadline;
-      });
-    return sorted;
-  }, [views, filter, sort, query]);
+  const preview = views.slice(0, 3);
 
   return (
     <div>
-      {/* hero */}
       <section className="relative grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div className="relative pt-2">
           <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-[var(--color-brand)] opacity-[0.10] blur-[100px]" />
@@ -243,11 +209,11 @@ export function Discover() {
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a href="#pools">
+            <Link to="/pools">
               <Button variant="primary" size="lg">
                 Browse pools <ArrowRight size={16} />
               </Button>
-            </a>
+            </Link>
             <Link to="/create">
               <Button variant="secondary" size="lg">
                 Create a pool
@@ -271,7 +237,6 @@ export function Discover() {
         {featured ? <FeaturedSpotlight view={featured} now={now} /> : null}
       </section>
 
-      {/* stats */}
       <section className="mt-10 grid grid-cols-2 gap-y-5 border-y border-[var(--color-line)] py-5 sm:grid-cols-4 sm:divide-x sm:divide-[var(--color-line)]">
         <Stat label="Open pools" value={String(stats.open)} />
         <div className="sm:pl-5">
@@ -285,9 +250,8 @@ export function Discover() {
         </div>
       </section>
 
-      {/* live venue */}
       {mode === 'live' ? (
-        <section className="pt-10">
+        <section className="pt-12">
           <SectionHeading
             kicker="Live venue"
             title="Real markets, priced by the AMM"
@@ -305,104 +269,39 @@ export function Discover() {
               ? Array.from({ length: 3 }).map((_, index) => (
                   <Skeleton key={index} className="h-40 rounded-[var(--radius-card)]" />
                 ))
-              : liveMarkets.slice(0, 6).map((market) => (
+              : liveMarkets.slice(0, 3).map((market) => (
                   <LiveMarketCard key={market.id} market={market} />
                 ))}
           </div>
         </section>
       ) : null}
 
-      {/* pools */}
-      <section id="pools" className="scroll-mt-24 pt-10">
+      <section className="pt-12">
         <SectionHeading
           kicker="Open now"
-          title="Find a pool worth your read"
+          title="Pools worth your read"
           description="Fixed entry, fixed pot, no house edge. The only thing that decides a winner is how well you called the markets."
           action={
-            <div className="hidden items-center gap-2 sm:flex">
-              <Chip>{views.length} pools</Chip>
-              <Chip>{mode === 'live' ? 'On-chain pools' : 'Demo fixtures'}</Chip>
-            </div>
+            <Link to="/pools">
+              <Button variant="secondary" size="sm">
+                All pools <ArrowUpRight size={13} />
+              </Button>
+            </Link>
           }
         />
-
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-[var(--color-line)] bg-black/25 p-1 lg:flex-nowrap">
-            {(['all', 'open', 'locked', 'resolving', 'settled'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setFilter(value)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-[12px] font-medium capitalize transition',
-                  filter === value
-                    ? 'bg-white/[0.08] text-[var(--color-paper)]'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-paper)]',
-                )}
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
-            />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search pools or markets"
-              className="ps-input h-[42px] pl-9 text-[13px]"
-              aria-label="Search pools"
-            />
-          </div>
-
-          <div className="w-full shrink-0 lg:w-44">
-            <Select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as Sort)}
-              aria-label="Sort pools"
-              className="h-[42px] w-full text-[13px]"
-            >
-              <option value="closing">Closing soon</option>
-              <option value="pot">Biggest pot</option>
-              <option value="newest">Newest</option>
-            </Select>
-          </div>
-        </div>
-
-        {filtered.length > 0 ? (
+        {preview.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((view) => (
+            {preview.map((view) => (
               <PoolCard key={view.pool.id} view={view} now={now} />
             ))}
           </div>
         ) : (
-          <Panel>
-            <EmptyState
-              icon={<Search size={18} />}
-              title="Nothing matches that"
-              description="Try a different status or search term. New pools open all the time."
-              action={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setFilter('all');
-                    setQuery('');
-                  }}
-                >
-                  Clear filters
-                </Button>
-              }
-            />
+          <Panel className="p-8 text-center text-sm text-[var(--color-muted)]">
+            No pools yet. <Link to="/create" className="ps-link">Create the first one.</Link>
           </Panel>
         )}
       </section>
 
-      {/* how it works */}
       <section className="pt-16">
         <SectionHeading
           kicker="How it works"
@@ -458,6 +357,21 @@ export function Discover() {
             <Button variant="ghost" size="sm">
               Read the rules <ArrowUpRight size={13} />
             </Button>
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[var(--color-line)] pt-8 sm:flex-row sm:items-center">
+        <div>
+          <Eyebrow className="mb-1">Ready</Eyebrow>
+          <h2 className="ps-display text-2xl">Pick every outcome. Share the pool.</h2>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/pools">
+            <Button variant="primary">Browse pools</Button>
+          </Link>
+          <Link to="/create">
+            <Button variant="secondary">Create a pool</Button>
           </Link>
         </div>
       </section>

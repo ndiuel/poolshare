@@ -157,7 +157,7 @@ export function JoinPool() {
             <Link to={`/pools/${pool.id}`}>
               <Button variant="primary">View the pool</Button>
             </Link>
-            <Link to="/">
+            <Link to="/pools">
               <Button variant="secondary">Find another</Button>
             </Link>
           </div>
@@ -175,14 +175,13 @@ export function JoinPool() {
         <ArrowLeft size={13} /> {pool.name}
       </Link>
 
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Eyebrow className="mb-2">Submit a ticket</Eyebrow>
-          <h1 className="ps-display text-[clamp(2rem,4.6vw,3rem)]">
-            Call every leg.
-            <br />
-            <span className="ps-serif-accent text-[var(--color-lime)]">No second chances.</span>
-          </h1>
+          <Eyebrow className="mb-1">Join</Eyebrow>
+          <h1 className="ps-display text-2xl">{pool.name}</h1>
+          <p className="mt-1 text-[12px] text-[var(--color-muted)]">
+            {formatUsdc(pool.entryFee)} entry · {pool.legs.length} legs
+          </p>
         </div>
         <div className="text-right">
           <div className="ps-eyebrow mb-1">Closes in</div>
@@ -419,3 +418,4 @@ export function JoinPool() {
     </div>
   );
 }
+

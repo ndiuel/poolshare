@@ -151,7 +151,7 @@ export function PoolDetail() {
   return (
     <div>
       <Link
-        to="/"
+        to="/pools"
         className="inline-flex items-center gap-1.5 text-[12px] text-[var(--color-muted)] transition hover:text-[var(--color-paper)]"
       >
         <ArrowLeft size={13} /> All pools
@@ -487,28 +487,18 @@ export function PoolDetail() {
             </div>
           </Panel>
 
-          <Panel className="p-4">
-            <div className="ps-eyebrow mb-2">How the pot is split</div>
-            <ul className="space-y-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
-              <li className="flex gap-2">
-                <Split size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
-                Perfect tickets split the pot equally, after the success fee.
-              </li>
-              <li className="flex gap-2">
-                <X size={13} className="mt-0.5 shrink-0 text-[#ff9d90]" />
-                One wrong leg means no payout.
-              </li>
-              <li className="flex gap-2">
-                <ShieldCheck size={13} className="mt-0.5 shrink-0 text-[var(--color-lime)]" />
-                No perfect ticket means every entry is refunded.
-              </li>
-              <li className="flex gap-2">
-                <Lock size={13} className="mt-0.5 shrink-0 text-[var(--color-muted)]" />
-                No fee on refunds. Winners pay a {(pool.successFeeBps ?? DEMO_CONFIG.successFeeBps) / 100}% success fee,
-                split with the host.
-              </li>
-            </ul>
-          </Panel>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-line)] bg-black/20 px-4 py-3 text-[11px] text-[var(--color-muted)]">
+            <span>
+              Winners receive {100 - (pool.successFeeBps ?? DEMO_CONFIG.successFeeBps) / 100}% after
+              the success fee.
+            </span>
+            <Link
+              to="/rules"
+              className="shrink-0 underline decoration-[var(--color-line-2)] underline-offset-4 hover:text-[var(--color-paper)]"
+            >
+              Rules
+            </Link>
+          </div>
 
           <div className="flex items-center justify-between rounded-xl border border-[var(--color-line)] bg-black/20 px-4 py-3 text-[11px] text-[var(--color-muted)]">
             <span className="flex items-center gap-1.5">
@@ -521,3 +511,4 @@ export function PoolDetail() {
     </div>
   );
 }
+

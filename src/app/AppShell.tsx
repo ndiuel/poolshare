@@ -31,7 +31,7 @@ export function Brand({ withWordmark = true }: { withWordmark?: boolean }) {
 }
 
 const NAV = [
-  { to: '/', label: 'Pools', icon: Compass, end: true },
+  { to: '/pools', label: 'Pools', icon: Compass, end: false },
   { to: '/create', label: 'Create', icon: PlusCircle, end: false },
   { to: '/me', label: 'My pools', icon: Ticket, end: false },
 ];
@@ -152,7 +152,7 @@ function Footer() {
           </div>
 
           <FooterColumn title="Product">
-            <Link to="/">Discover pools</Link>
+            <Link to="/pools">Discover pools</Link>
             <Link to="/create">Create a pool</Link>
             <Link to="/me">My pools</Link>
           </FooterColumn>

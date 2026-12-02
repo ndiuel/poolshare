@@ -4,6 +4,7 @@ import { AppShell } from '@/app/AppShell';
 import { Toaster } from '@/components/ui';
 import { SolanaProviders } from '@/wallet/providers';
 import { Discover } from '@/pages/Discover';
+import { BrowsePools } from '@/pages/BrowsePools';
 import { CreatePool } from '@/pages/CreatePool';
 import { PoolDetail } from '@/pages/PoolDetail';
 import { JoinPool } from '@/pages/JoinPool';
@@ -30,6 +31,7 @@ export function App() {
           <Routes>
             <Route element={<AppShell />}>
               <Route index element={<Discover />} />
+              <Route path="pools" element={<BrowsePools />} />
               <Route path="create" element={<CreatePool />} />
               <Route path="pools/:poolId" element={<PoolDetail />} />
               <Route path="pools/:poolId/join" element={<JoinPool />} />

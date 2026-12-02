@@ -309,7 +309,7 @@ export function CreatePool() {
     return (
       <div className="mx-auto max-w-xl">
         <Link
-          to="/"
+          to="/pools"
           className="inline-flex items-center gap-1.5 text-[12px] text-[var(--color-muted)] transition hover:text-[var(--color-paper)]"
         >
           <ArrowLeft size={13} /> All pools
@@ -378,19 +378,15 @@ export function CreatePool() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center gap-2 text-[12px] text-[var(--color-muted)]">
-        <Link to="/" className="flex items-center gap-1.5 transition hover:text-[var(--color-paper)]">
+        <Link to="/pools" className="flex items-center gap-1.5 transition hover:text-[var(--color-paper)]">
           <ArrowLeft size={13} /> All pools
         </Link>
       </div>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Eyebrow className="mb-2">Create a pool</Eyebrow>
-          <h1 className="ps-display text-[clamp(2rem,4.6vw,3rem)]">
-            Build the parlay.
-            <br />
-            <span className="ps-serif-accent text-[var(--color-lime)]">Set the terms.</span>
-          </h1>
+          <Eyebrow className="mb-1">Create</Eyebrow>
+          <h1 className="ps-display text-2xl">New pool</h1>
         </div>
         <div className="text-right text-[11px] text-[var(--color-muted)]">
           <div className="ps-eyebrow mb-1">Escrow</div>
@@ -445,9 +441,6 @@ export function CreatePool() {
             <div className="space-y-5">
               <div>
                 <h2 className="ps-display text-xl">Name the pool</h2>
-                <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                  Short, specific, and a little bit confident. This is what people see first.
-                </p>
               </div>
               <Field
                 label="Pool name"
@@ -485,9 +478,6 @@ export function CreatePool() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="ps-display text-xl">Pick the legs</h2>
-                  <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                    Choose 2–8 markets. Each one must be called correctly for a ticket to win.
-                  </p>
                 </div>
                 <span className="ps-chip ps-chip-strong">{chosen.length}/8 selected</span>
               </div>
@@ -593,9 +583,6 @@ export function CreatePool() {
             <div className="space-y-6">
               <div>
                 <h2 className="ps-display text-xl">Set the stakes</h2>
-                <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                  One fixed fee for everyone. The pot is the fee multiplied by the number of entries.
-                </p>
               </div>
 
               <Field label="Entry fee (USDC)" htmlFor="entry-fee" error={entryError}>
@@ -665,9 +652,6 @@ export function CreatePool() {
             <div className="space-y-6">
               <div>
                 <h2 className="ps-display text-xl">When does it close?</h2>
-                <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                  Entry must close before the earliest market ends. That is enforced, not suggested.
-                </p>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -729,9 +713,6 @@ export function CreatePool() {
             <div className="space-y-5">
               <div>
                 <h2 className="ps-display text-xl">Review and publish</h2>
-                <p className="mt-1 text-[13px] text-[var(--color-muted)]">
-                  Once published, the markets and terms are fixed. Only the pot changes as people join.
-                </p>
               </div>
 
               <div className="rounded-xl border border-[var(--color-line)] bg-black/20 p-4">
@@ -875,3 +856,4 @@ function ReviewCell({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+

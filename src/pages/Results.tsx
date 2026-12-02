@@ -81,14 +81,10 @@ export function Results() {
         <ArrowLeft size={13} /> {pool.name}
       </Link>
 
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Eyebrow className="mb-2">Results</Eyebrow>
-          <h1 className="ps-display text-[clamp(2rem,4.6vw,3rem)]">
-            The final card.
-            <br />
-            <span className="ps-serif-accent text-[var(--color-lime)]">{pool.name}.</span>
-          </h1>
+          <Eyebrow className="mb-1">Results</Eyebrow>
+          <h1 className="ps-display text-2xl">{pool.name}</h1>
         </div>
         <StatusPill status={status} live />
       </div>

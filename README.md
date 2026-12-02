@@ -18,7 +18,7 @@ Built for the **Solana Perps & Prediction Markets** hackathon.
 | Area | Status |
 |---|---|
 | Settlement core (integer money, ticket evaluation, equal split, success fee, refunds, dust sweep) | **Done**, 52 unit tests |
-| Product UI (Discover, Create, Pool, Join, My Pools, Results, Rules) | **Done**, responsive |
+| Product UI (Landing, Browse, Create, Pool, Join, My Pools, Results, Rules) | **Done**, responsive |
 | Demo mode with 8 seeded scenarios (one winner, split, no winner, resolving, full, locked, cancelled) | **Done** |
 | Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (182 markets at time of writing) |
 | Wallet connect (Phantom), demo identity fallback | **Done** |
@@ -155,7 +155,7 @@ src/core/           pure domain: money, bitmap, settlement, lifecycle, validatio
 src/protocol/       venue adapters: PREDICT reads + market state math
 src/data/           demo repository (localStorage), seeded scenarios, derived pool views
 src/components/     design system and pool/ticket/market components
-src/pages/          Discover, Create, Pool, Join, My Pools, Results, Rules
+src/pages/          Landing, Browse, Create, Pool, Join, My Pools, Results, Rules
 src/wallet/         Phantom adapter, active-wallet identity
 onchain/            Anchor escrow program (Rust), spec, README
 api/rpc.js          server-side OrbitFlare proxy

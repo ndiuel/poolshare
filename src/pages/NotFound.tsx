@@ -10,7 +10,7 @@ export function NotFound() {
       <p className="mx-auto mt-3 max-w-sm text-sm text-[var(--color-muted)]">
         The link may be wrong, or the pool was never created. The open ones are easier to find.
       </p>
-      <Link to="/" className="mt-6 inline-block">
+      <Link to="/pools" className="mt-6 inline-block">
         <Button variant="primary">
           <ArrowLeft size={14} /> Back to pools
         </Button>
@@ -18,3 +18,4 @@ export function NotFound() {
     </Panel>
   );
 }
+

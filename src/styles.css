@@ -16,9 +16,9 @@
   --color-amber: #ffb443;
   --color-sky: #59d2ff;
 
-  --font-display: 'Bricolage Grotesque', 'Inter Tight', system-ui, sans-serif;
-  --font-sans: 'Inter Tight', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-display: 'Saira', 'Sora', system-ui, sans-serif;
+  --font-sans: 'Sora', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   --radius-card: 14px;
 }
@@ -92,7 +92,7 @@ body {
 .ps-display {
   font-family: var(--font-display);
   font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   line-height: 0.98;
 }
 

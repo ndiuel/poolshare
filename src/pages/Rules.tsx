@@ -239,7 +239,7 @@ export function Rules() {
       </section>
 
       <div className="mt-12 flex flex-wrap gap-3">
-        <Link to="/" className="ps-btn ps-btn-primary ps-btn-lg">
+        <Link to="/pools" className="ps-btn ps-btn-primary ps-btn-lg">
           Browse pools <ArrowRight size={16} />
         </Link>
         <Link to="/create" className="ps-btn ps-btn-secondary ps-btn-lg">
@@ -249,3 +249,4 @@ export function Rules() {
     </div>
   );
 }
+
