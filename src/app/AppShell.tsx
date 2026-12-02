@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Code2, Compass, PlusCircle, ScrollText, Ticket } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { ConnectButton, ModePill } from '@/wallet/ConnectButton';
-import { HAS_CUSTOM_RPC, useSettings } from '@/state/settings';
+import { CLUSTER, HAS_CUSTOM_RPC, NETWORK_LABEL, POOLSHARE_PROGRAM_ID, explorerAddress, useSettings } from '@/state/settings';
 import { useDemoStore } from '@/data/demoState';
 import { toast } from '@/lib/toast';
 
@@ -56,8 +56,8 @@ function DemoBar() {
           <span className="font-mono uppercase tracking-wider text-[var(--color-sky)]">Live</span>
           {HAS_CUSTOM_RPC ? <span className="ps-chip">OrbitFlare RPC</span> : null}
           <span className="hidden sm:inline">
-            PREDICT devnet markets are live. Pools are on-chain; your wallet signs the entry and
-            claim.
+            PREDICT {NETWORK_LABEL} markets are live. Pools are on-chain; your wallet signs the
+            entry and claim.
           </span>
           <span className="sm:hidden">PREDICT markets · on-chain pools</span>
           <Link
@@ -168,15 +168,17 @@ function Footer() {
               PREDICT pm-AMM
             </a>
             <a href="https://solana.com" target="_blank" rel="noreferrer">
-              Solana devnet
+              Solana {NETWORK_LABEL}
             </a>
-            <a
-              href="https://explorer.solana.com/address/2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa?cluster=devnet"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Escrow program
-            </a>
+            {POOLSHARE_PROGRAM_ID ? (
+              <a
+                href={explorerAddress(POOLSHARE_PROGRAM_ID)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Escrow program
+              </a>
+            ) : null}
             <a href="https://github.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5">
               <Code2 size={12} /> Source
             </a>
@@ -186,7 +188,7 @@ function Footer() {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)] pt-5 text-[11px] text-[var(--color-muted)]">
           <span>Built during the Solana Perps &amp; Prediction Markets hackathon.</span>
           <span className="flex items-center gap-1.5">
-            <ScrollText size={12} /> Experimental software. Devnet only.
+            <ScrollText size={12} /> Experimental software. {CLUSTER === 'mainnet-beta' ? 'Mainnet beta.' : 'Devnet only.'}
           </span>
         </div>
       </div>

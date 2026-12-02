@@ -14,7 +14,12 @@ export default async function handler(req, res) {
     return;
   }
 
-  const upstream = new URL(process.env.RPC_UPSTREAM || 'https://ny.rpc.orbitflare.com');
+  const upstream = new URL(
+    process.env.RPC_UPSTREAM ||
+      (process.env.VITE_CLUSTER === 'mainnet-beta'
+        ? 'https://ny.rpc.orbitflare.com'
+        : 'https://devnet.rpc.orbitflare.com'),
+  );
   const key = process.env.ORBIT_API_KEY;
   if (key) upstream.searchParams.set('api_key', key);
 

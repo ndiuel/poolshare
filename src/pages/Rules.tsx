@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, Check, Info, ShieldCheck, X } from 'lucide-react';
 import { Eyebrow, Panel, SectionHeading, Steps } from '@/components/ui';
+import { CLUSTER, NETWORK_LABEL, POOLSHARE_PROGRAM_ID, explorerAddress } from '@/state/settings';
 
 export function Rules() {
   return (
@@ -168,8 +169,8 @@ export function Rules() {
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#ffd79a]/80">
                 PREDICT resolves its markets with a single authority key. PoolShare inherits that
                 assumption: we verify the on-chain result, but we cannot prove the result was fair.
-                We also do not claim the escrow program is audited. It is hackathon software on
-                devnet, and the code is open.
+                We also do not claim the escrow program is audited. It is hackathon software on{' '}
+                {NETWORK_LABEL.toLowerCase()}, and the code is open.
               </p>
             </div>
           </div>
@@ -199,35 +200,37 @@ export function Rules() {
       </section>
 
       <section className="mt-12">
-        <SectionHeading kicker="On devnet" title="The escrow is deployed" />
+        <SectionHeading kicker={`On ${NETWORK_LABEL.toLowerCase()}`} title="The escrow is deployed" />
         <Panel className="p-5">
           <div className="space-y-3 text-[12px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[var(--color-muted)]">Program</span>
               <a
                 className="ps-num text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
-                href="https://explorer.solana.com/address/2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa?cluster=devnet"
+                href={explorerAddress(POOLSHARE_PROGRAM_ID)}
                 target="_blank"
                 rel="noreferrer"
               >
-                2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa
+                {POOLSHARE_PROGRAM_ID}
               </a>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[var(--color-muted)]">Live config</span>
               <span className="ps-num">5% success fee · 50/50 split · 20 USDC pass</span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[var(--color-muted)]">E2E pool (create + join)</span>
-              <a
-                className="ps-num text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
-                href="https://explorer.solana.com/address/3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ?cluster=devnet"
-                target="_blank"
-                rel="noreferrer"
-              >
-                3PXWYMpt…fNfmhZ
-              </a>
-            </div>
+            {CLUSTER === 'devnet' ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[var(--color-muted)]">E2E pool (create + join)</span>
+                <a
+                  className="ps-num text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
+                  href={explorerAddress('3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ')}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  3PXWYMpt…fNfmhZ
+                </a>
+              </div>
+            ) : null}
           </div>
           <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
             Live mode is wired to the deployed program: create, join, record, finalize and claim are

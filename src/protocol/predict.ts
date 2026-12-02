@@ -2,27 +2,23 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { PmAmmClient, decodeName } from '@pm-amm/sdk';
 import type { MarketCategory, MarketSummary } from './types';
 import { predictMarketState } from './marketState';
-import { DEVNET_USDC_MINT, PREDICT_PROGRAM_ID } from '@/state/settings';
+import { DISCOVERY_RPC, PREDICT_PROGRAM_ID, USDC_MINT } from '@/state/settings';
 
 const PROGRAM = new PublicKey(PREDICT_PROGRAM_ID);
-const COLLATERAL = new PublicKey(DEVNET_USDC_MINT);
+const COLLATERAL = new PublicKey(USDC_MINT);
 const DEFAULT_GROUP = '11111111111111111111111111111111';
 
 /**
- * Market discovery scans ~2k accounts. The OrbitFlare free plan aborts large
- * getProgramAccounts scans, so discovery uses a dedicated endpoint (public
- * devnet by default) while everything else — balances, account reads, sends —
- * goes through the configured RPC (OrbitFlare).
+ * Market discovery scans every market account. The OrbitFlare free plan aborts
+ * large getProgramAccounts scans, so discovery uses a dedicated endpoint that
+ * supports them, while everything else — balances, account reads, sends — goes
+ * through the configured RPC (OrbitFlare).
  */
-const DISCOVERY_RPC_URL =
-  (import.meta.env.VITE_DISCOVERY_RPC as string | undefined)?.trim() ||
-  'https://api.devnet.solana.com';
-
 let discoveryConnection: Connection | null = null;
 let discoveryClient: PmAmmClient | null = null;
 
 function getDiscoveryClient(): PmAmmClient {
-  if (!discoveryConnection) discoveryConnection = new Connection(DISCOVERY_RPC_URL, 'confirmed');
+  if (!discoveryConnection) discoveryConnection = new Connection(DISCOVERY_RPC, 'confirmed');
   if (!discoveryClient) {
     discoveryClient = PmAmmClient.readOnly(discoveryConnection, PROGRAM, COLLATERAL);
   }

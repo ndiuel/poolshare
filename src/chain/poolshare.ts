@@ -27,17 +27,15 @@ import {
 import type { PoolView } from '@/data/selectors';
 import type { MarketSummary } from '@/protocol/types';
 import {
-  DEVNET_USDC_MINT,
+  DISCOVERY_RPC,
   POOLSHARE_PROGRAM_ID,
+  USDC_MINT as USDC_MINT_ADDRESS,
 } from '@/state/settings';
 
 export const PROGRAM_ID = POOLSHARE_PROGRAM_ID
   ? new PublicKey(POOLSHARE_PROGRAM_ID)
   : null;
-export const USDC_MINT = new PublicKey(DEVNET_USDC_MINT);
-export const DISCOVERY_RPC_URL =
-  (import.meta.env.VITE_DISCOVERY_RPC as string | undefined)?.trim() ||
-  'https://api.devnet.solana.com';
+export const USDC_MINT = new PublicKey(USDC_MINT_ADDRESS);
 
 const CONFIG_SEED = 'config';
 const POOL_SEED = 'pool';
@@ -55,7 +53,7 @@ function requireProgram(): PublicKey {
 
 export function readConnection(): Connection {
   if (!readConnectionCache) {
-    readConnectionCache = new Connection(DISCOVERY_RPC_URL, 'confirmed');
+    readConnectionCache = new Connection(DISCOVERY_RPC, 'confirmed');
   }
   return readConnectionCache;
 }

@@ -5,7 +5,7 @@ import { WalletAvatar, Button, Modal, CopyButton } from '@/components/ui';
 import { shortAddress } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import { useActiveWallet } from './useActiveWallet';
-import { useSettings } from '@/state/settings';
+import { CLUSTER, NETWORK_LABEL, useSettings } from '@/state/settings';
 
 export function ConnectButton() {
   const { connected, publicKey, wallets, select, connect, disconnect, connecting } = useWallet();
@@ -51,7 +51,7 @@ export function ConnectButton() {
               <div className="my-1 h-px bg-[var(--color-line)]" />
               <div className="flex items-center justify-between px-2 py-1.5 text-xs text-[var(--color-muted)]">
                 <span>Cluster</span>
-                <span className="ps-chip">Devnet</span>
+                <span className="ps-chip">{NETWORK_LABEL}</span>
               </div>
               <button
                 type="button"
@@ -80,7 +80,8 @@ export function ConnectButton() {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Connect a wallet">
         <p className="mb-4 text-sm leading-relaxed text-[var(--color-muted)]">
-          PoolShare runs on Solana devnet. You need Phantom and a little devnet SOL + mUSDC.
+          PoolShare runs on Solana {NETWORK_LABEL}. You need Phantom and a little{' '}
+          {CLUSTER === 'mainnet-beta' ? 'SOL + USDC' : 'devnet SOL + devnet USDC'}.
         </p>
 
         <div className="flex flex-col gap-2">
