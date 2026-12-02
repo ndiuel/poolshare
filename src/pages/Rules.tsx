@@ -107,7 +107,7 @@ export function Rules() {
           <Panel className="p-5">
             <div className="text-sm font-semibold">Host pass</div>
             <div className="mt-3 rounded-lg border border-[var(--color-line)] bg-black/30 px-3 py-2.5 font-mono text-[12px]">
-              20 USDC · lifetime · unlimited pools
+              2 USDC · lifetime · unlimited pools
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
               Hosts choose the markets, set the terms and promote the pool. They earn half of the
@@ -216,7 +216,7 @@ export function Rules() {
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[var(--color-muted)]">Live config</span>
-              <span className="ps-num">5% success fee · 50/50 split · 20 USDC pass</span>
+              <span className="ps-num">5% success fee · 50/50 split · 2 USDC pass</span>
             </div>
             {CLUSTER === 'devnet' ? (
               <div className="flex flex-wrap items-center justify-between gap-2">

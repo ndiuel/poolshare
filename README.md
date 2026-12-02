@@ -193,7 +193,7 @@ See `onchain/README.md` for account layouts, offsets and deploy steps. The gener
 IDL is at `onchain/idl/poolshare.json`; `scripts/validate-idl.cjs` checks it against the
 Rust sizes (Pool 1107, Ticket 100, EntryMarker 73, Config 87, CreatorPass 50 bytes).
 Program id: `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` — **deployed on devnet**.
-The config is initialized (5% fee, 50/50 split, 20 USDC pass) and a host pass is
+The config is initialized (5% fee, 50/50 split, 2 USDC pass) and a host pass is
 granted. A real create + join cycle was verified on devnet in pool
 `3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ`.
 

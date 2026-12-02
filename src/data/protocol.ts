@@ -12,13 +12,13 @@ export interface ProtocolConfig {
 
 /**
  * Demo defaults matching the program's initialized Config:
- * 5% success fee on winnings, 50/50 creator/platform, 20 USDC lifetime pass.
+ * 5% success fee on winnings, 50/50 creator/platform, 2 USDC lifetime pass.
  * The real values are read from the Config PDA once the program is deployed.
  */
 export const DEMO_CONFIG: ProtocolConfig = {
   successFeeBps: 500,
   creatorShareBps: 5_000,
-  creatorPassPrice: 20_000_000n,
+  creatorPassPrice: 2_000_000n,
   passPurchasesEnabled: true,
   creationPaused: false,
   treasury: fixtureAddress('poolshare-treasury'),
