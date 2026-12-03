@@ -209,9 +209,22 @@ USDC mint and explorer links together. Two things must happen before real funds:
    whitelists mainnet and devnet USDC in `mints.rs`, so the same binary pins the
    right mint on both clusters. Initialize `Config` with a multisig treasury and
    a multisig admin.
-2. **Have a live venue.** PREDICT is deployed at the same address on mainnet,
-   but as of 2 Dec 2026 it holds 10 test markets, all past their end date. Live
-   mode would show an empty board until PREDICT opens real markets.
+2. **Have a live venue.** PREDICT is deployed at the same address on mainnet.
+   As of 3 Dec 2026 it has 13 markets and **2 open** (`SOL +5% / -5% by Dec 4
+   16:00 UTC`). That is enough to create a real pool, though the board is sparse
+   until PREDICT opens more.
+
+Run `node scripts/mainnet-preflight.cjs` before deploying. It checks the
+cluster, program, USDC mint, deployer balance and live market count. The
+deployer currently has **0 mainnet SOL**, so it must be funded first. To deploy:
+
+```
+SOLANA_URL=https://api.mainnet-beta.solana.com CONFIRM_MAINNET=yes \
+  wsl bash scripts/wsl-deploy.sh
+```
+
+Then initialize `Config`, move the program upgrade authority to a multisig, and
+set the client's `VITE_CLUSTER`, mainnet RPC and program id.
 
 Changing the collateral later is a code change to `mints.rs`, not a config edit.
 
