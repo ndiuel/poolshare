@@ -202,19 +202,18 @@ granted. A real create + join cycle was verified on devnet in pool
 ## Mainnet readiness
 
 The client is cluster-aware: `VITE_CLUSTER=mainnet-beta` moves the wallet, RPC,
-USDC mint and explorer links together. Three things must happen before real
-funds:
+USDC mint and explorer links together. Two things must happen before real funds:
 
 1. **Deploy the escrow program to mainnet.** Only the devnet deployment
-   (`2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa`) exists today. Initialize
-   `Config` with the mainnet USDC mint, a multisig treasury and a multisig admin.
-2. **Pin the collateral mint on-chain.** `create_pool` and
-   `purchase_creator_pass` currently accept any SPL mint, so a self-minted token
-   could buy a pass or back a pool. The UI always passes USDC; the program does
-   not enforce it.
-3. **Have a live venue.** PREDICT is deployed at the same address on mainnet,
+   (`2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa`) exists today. The program
+   whitelists mainnet and devnet USDC in `mints.rs`, so the same binary pins the
+   right mint on both clusters. Initialize `Config` with a multisig treasury and
+   a multisig admin.
+2. **Have a live venue.** PREDICT is deployed at the same address on mainnet,
    but as of 2 Dec 2026 it holds 10 test markets, all past their end date. Live
    mode would show an empty board until PREDICT opens real markets.
+
+Changing the collateral later is a code change to `mints.rs`, not a config edit.
 
 Production also needs an audit, a paid RPC that allows `getProgramAccounts`
 scans (the free tier aborts them), and a legal review of real-money prediction

@@ -60,6 +60,11 @@ pub fn handler(ctx: Context<JoinPool>, picks: u32) -> Result<()> {
     let pool_key = ctx.accounts.pool.key();
     let pool = &ctx.accounts.pool;
 
+    require!(
+        crate::mints::is_supported_collateral(&pool.collateral_mint),
+        PoolError::UnsupportedCollateralMint
+    );
+
     require_keys_neq!(
         ctx.accounts.participant.key(),
         pool.creator,

@@ -70,6 +70,10 @@ pub fn handler(
         !ctx.accounts.config.creation_paused,
         PoolError::CreationPaused
     );
+    require!(
+        crate::mints::is_supported_collateral(&ctx.accounts.collateral_mint.key()),
+        PoolError::UnsupportedCollateralMint
+    );
 
     require!(
         !name.is_empty() && name.len() <= MAX_NAME_LEN,

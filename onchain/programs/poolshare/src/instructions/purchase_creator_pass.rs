@@ -50,6 +50,10 @@ pub fn handler(ctx: Context<PurchaseCreatorPass>) -> Result<()> {
         config.pass_purchases_enabled,
         PoolError::PassPurchasesDisabled
     );
+    require!(
+        crate::mints::is_supported_collateral(&ctx.accounts.collateral_mint.key()),
+        PoolError::UnsupportedCollateralMint
+    );
 
     token::transfer(
         CpiContext::new(

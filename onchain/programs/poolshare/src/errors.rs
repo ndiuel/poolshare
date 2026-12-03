@@ -128,6 +128,8 @@ pub enum PoolError {
     InvalidAdmin,
     #[msg("Token account does not match the expected owner or mint")]
     InvalidTokenAccount,
+    #[msg("Collateral must be USDC")]
+    UnsupportedCollateralMint,
 }
 
 impl From<PredictError> for PoolError {

@@ -367,6 +367,7 @@ const errors = [
   ['InvalidTreasury', 'Treasury cannot be the default public key'],
   ['InvalidAdmin', 'Admin cannot be the default public key'],
   ['InvalidTokenAccount', 'Token account does not match the expected owner or mint'],
+  ['UnsupportedCollateralMint', 'Collateral must be USDC'],
 ].map(([name, msg], index) => ({ code: 6000 + index, name, msg }));
 
 const idl = {

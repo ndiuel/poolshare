@@ -11,6 +11,7 @@ use anchor_lang::prelude::*;
 pub mod errors;
 pub mod events;
 pub mod instructions;
+pub mod mints;
 pub mod predict;
 pub mod settlement;
 pub mod state;

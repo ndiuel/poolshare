@@ -1196,6 +1196,11 @@
       "code": 6059,
       "name": "InvalidTokenAccount",
       "msg": "Token account does not match the expected owner or mint"
+    },
+    {
+      "code": 6060,
+      "name": "UnsupportedCollateralMint",
+      "msg": "Collateral must be USDC"
     }
   ]
 }
