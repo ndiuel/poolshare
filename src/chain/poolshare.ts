@@ -4,6 +4,7 @@ import {
   Connection,
   PublicKey,
   SystemProgram,
+  Transaction,
 } from '@solana/web3.js';
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -388,6 +389,69 @@ function idempotentAta(payer: PublicKey, owner: PublicKey): ReturnType<typeof cr
   );
 }
 
+/**
+ * Send a transaction and confirm it over HTTP.
+ *
+ * web3.js `confirmTransaction` waits for a WebSocket subscription before it
+ * checks the signature. Behind the `/api/rpc` proxy there is no WebSocket, so
+ * every `.rpc()` call would sit for 30 seconds and report a timeout even when
+ * the transaction had already landed. Polling `getSignatureStatuses` uses the
+ * same HTTP endpoint and avoids the WebSocket entirely.
+ */
+async function confirmSignature(
+  connection: Connection,
+  signature: string,
+  timeoutMs = 60_000,
+): Promise<void> {
+  const started = Date.now();
+  let lastError: unknown = null;
+
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const { value } = await connection.getSignatureStatuses([signature]);
+      const status = value[0];
+      if (status?.err) {
+        throw new Error(`Transaction failed: ${JSON.stringify(status.err)}`);
+      }
+      if (
+        status &&
+        (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')
+      ) {
+        return;
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('Transaction failed:')) throw error;
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+
+  throw new Error(
+    `Transaction sent but not confirmed in ${Math.round(timeoutMs / 1_000)}s: ${signature}` +
+      (lastError ? ` (${String(lastError)})` : ''),
+  );
+}
+
+async function sendTx(
+  connection: Connection,
+  wallet: WalletLike,
+  builder: { transaction: () => Promise<Transaction> },
+): Promise<string> {
+  const tx = await builder.transaction();
+  tx.feePayer = wallet.publicKey;
+  if (!tx.recentBlockhash) {
+    tx.recentBlockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
+  }
+  const signed = (await wallet.signTransaction(tx)) as Transaction;
+  const signature = await connection.sendRawTransaction(signed.serialize(), {
+    skipPreflight: false,
+    preflightCommitment: 'confirmed',
+    maxRetries: 3,
+  });
+  await confirmSignature(connection, signature);
+  return signature;
+}
+
 export async function createChainPool(
   connection: Connection,
   wallet: WalletLike,
@@ -401,40 +465,43 @@ export async function createChainPool(
 
   let confirmed = false;
   try {
-    await program.methods
-      .createPool(
-        poolId,
-        input.name,
-        input.description,
-        new BN(input.entryFee.toString()),
-        input.maxParticipants,
-        new BN(input.entryDeadline),
-        input.markets.map((market) => ({
-          market: new PublicKey(market.address),
-          marketId: new BN(market.id),
-        })),
-      )
-      .accounts({
-        creator: wallet.publicKey,
-        config: configPda(),
-        creatorPass: creatorPassPda(wallet.publicKey),
-        collateralMint: USDC_MINT,
-        creatorTokenAccount: creatorAta,
-        pool,
-        vault,
-        tokenProgram: TOKEN_PROGRAM_ID,
-        associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-        systemProgram: SystemProgram.programId,
-      })
-      .remainingAccounts(
-        input.markets.map((market) => ({
-          pubkey: new PublicKey(market.address),
-          isWritable: false,
-          isSigner: false,
-        })),
-      )
-      .preInstructions([computeIx(600_000), idempotentAta(wallet.publicKey, wallet.publicKey)])
-      .rpc();
+    await sendTx(
+      connection,
+      wallet,
+      program.methods
+        .createPool(
+          poolId,
+          input.name,
+          input.description,
+          new BN(input.entryFee.toString()),
+          input.maxParticipants,
+          new BN(input.entryDeadline),
+          input.markets.map((market) => ({
+            market: new PublicKey(market.address),
+            marketId: new BN(market.id),
+          })),
+        )
+        .accounts({
+          creator: wallet.publicKey,
+          config: configPda(),
+          creatorPass: creatorPassPda(wallet.publicKey),
+          collateralMint: USDC_MINT,
+          creatorTokenAccount: creatorAta,
+          pool,
+          vault,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
+        .remainingAccounts(
+          input.markets.map((market) => ({
+            pubkey: new PublicKey(market.address),
+            isWritable: false,
+            isSigner: false,
+          })),
+        )
+        .preInstructions([computeIx(600_000), idempotentAta(wallet.publicKey, wallet.publicKey)]),
+    );
     confirmed = true;
   } catch (error) {
     // The transaction can land after the confirmation timeout. The pool PDA is
@@ -461,22 +528,32 @@ export async function joinChainPool(
   const pool = new PublicKey(poolAddress);
   const account = (await readProgram().account.pool.fetch(pool)) as Record<string, any>;
   const index = Number(account.ticketCount);
+  const ticket = ticketPda(pool, index);
   const participantAta = getAssociatedTokenAddressSync(USDC_MINT, wallet.publicKey);
 
-  await program.methods
-    .joinPool(picksToBitmap(picks))
-    .accounts({
-      participant: wallet.publicKey,
-      pool,
-      ticket: ticketPda(pool, index),
-      entry: entryPda(pool, wallet.publicKey),
-      participantTokenAccount: participantAta,
-      vault: account.vault,
-      tokenProgram: TOKEN_PROGRAM_ID,
-      systemProgram: SystemProgram.programId,
-    })
-    .preInstructions([computeIx(400_000), idempotentAta(wallet.publicKey, wallet.publicKey)])
-    .rpc();
+  try {
+    await sendTx(
+      connection,
+      wallet,
+      program.methods
+        .joinPool(picksToBitmap(picks))
+        .accounts({
+          participant: wallet.publicKey,
+          pool,
+          ticket,
+          entry: entryPda(pool, wallet.publicKey),
+          participantTokenAccount: participantAta,
+          vault: account.vault,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
+        .preInstructions([computeIx(400_000), idempotentAta(wallet.publicKey, wallet.publicKey)]),
+    );
+  } catch (error) {
+    // The join can land after a confirmation timeout; the ticket PDA proves it.
+    const info = await connection.getAccountInfo(ticket, 'confirmed').catch(() => null);
+    if (!info) throw error;
+  }
 }
 
 export async function claimChain(
@@ -497,26 +574,38 @@ export async function claimChain(
     account.feeTreasury as PublicKey,
   );
   const claimerAta = getAssociatedTokenAddressSync(USDC_MINT, wallet.publicKey);
+  const ticket = new PublicKey(ticketAddress);
 
-  await program.methods
-    .claim()
-    .accounts({
-      claimer: wallet.publicKey,
-      pool,
-      ticket: new PublicKey(ticketAddress),
-      vault: account.vault,
-      claimerTokenAccount: claimerAta,
-      creatorTokenAccount: creatorAta,
-      treasuryTokenAccount: treasuryAta,
-      tokenProgram: TOKEN_PROGRAM_ID,
-    })
-    .preInstructions([
-      computeIx(400_000),
-      idempotentAta(wallet.publicKey, wallet.publicKey),
-      idempotentAta(wallet.publicKey, account.creator as PublicKey),
-      idempotentAta(wallet.publicKey, account.feeTreasury as PublicKey),
-    ])
-    .rpc();
+  try {
+    await sendTx(
+      connection,
+      wallet,
+      program.methods
+        .claim()
+        .accounts({
+          claimer: wallet.publicKey,
+          pool,
+          ticket,
+          vault: account.vault,
+          claimerTokenAccount: claimerAta,
+          creatorTokenAccount: creatorAta,
+          treasuryTokenAccount: treasuryAta,
+          tokenProgram: TOKEN_PROGRAM_ID,
+        })
+        .preInstructions([
+          computeIx(400_000),
+          idempotentAta(wallet.publicKey, wallet.publicKey),
+          idempotentAta(wallet.publicKey, account.creator as PublicKey),
+          idempotentAta(wallet.publicKey, account.feeTreasury as PublicKey),
+        ]),
+    );
+  } catch (error) {
+    // A confirmation timeout may hide a successful claim.
+    const fetched = (await readProgram()
+      .account.ticket.fetchNullable(ticket)
+      .catch(() => null)) as Record<string, any> | null;
+    if (!fetched?.claimed) throw error;
+  }
 }
 
 export async function purchaseChainPass(
@@ -533,26 +622,36 @@ export async function purchaseChainPass(
     USDC_MINT,
     config.treasury as PublicKey,
   );
+  const pass = creatorPassPda(wallet.publicKey);
 
-  await program.methods
-    .purchaseCreatorPass()
-    .accounts({
-      buyer: wallet.publicKey,
-      config: configPda(),
-      collateralMint: USDC_MINT,
-      buyerTokenAccount: buyerAta,
-      treasuryTokenAccount: treasuryAta,
-      pass: creatorPassPda(wallet.publicKey),
-      tokenProgram: TOKEN_PROGRAM_ID,
-      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-      systemProgram: SystemProgram.programId,
-    })
-    .preInstructions([
-      computeIx(400_000),
-      idempotentAta(wallet.publicKey, wallet.publicKey),
-      idempotentAta(wallet.publicKey, config.treasury as PublicKey),
-    ])
-    .rpc();
+  try {
+    await sendTx(
+      connection,
+      wallet,
+      program.methods
+        .purchaseCreatorPass()
+        .accounts({
+          buyer: wallet.publicKey,
+          config: configPda(),
+          collateralMint: USDC_MINT,
+          buyerTokenAccount: buyerAta,
+          treasuryTokenAccount: treasuryAta,
+          pass,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
+        .preInstructions([
+          computeIx(400_000),
+          idempotentAta(wallet.publicKey, wallet.publicKey),
+          idempotentAta(wallet.publicKey, config.treasury as PublicKey),
+        ]),
+    );
+  } catch (error) {
+    // A confirmation timeout after the pass landed must not look like a failure.
+    const info = await connection.getAccountInfo(pass, 'confirmed').catch(() => null);
+    if (!info) throw error;
+  }
 }
 
 export async function recordChainOutcome(
@@ -563,14 +662,17 @@ export async function recordChainOutcome(
   marketAddress: string,
 ): Promise<void> {
   const program = walletProgram(connection, wallet);
-  await program.methods
-    .recordOutcome(legIndex)
-    .accounts({
-      pool: new PublicKey(poolAddress),
-      market: new PublicKey(marketAddress),
-    })
-    .preInstructions([computeIx(200_000)])
-    .rpc();
+  await sendTx(
+    connection,
+    wallet,
+    program.methods
+      .recordOutcome(legIndex)
+      .accounts({
+        pool: new PublicKey(poolAddress),
+        market: new PublicKey(marketAddress),
+      })
+      .preInstructions([computeIx(200_000)]),
+  );
 }
 
 export async function finalizeChainTickets(
@@ -586,18 +688,21 @@ export async function finalizeChainTickets(
     batches.push(ticketAddresses.slice(index, index + 10));
   }
   for (const batch of batches) {
-    await program.methods
-      .finalizeTickets()
-      .accounts({ pool })
-      .remainingAccounts(
-        batch.map((address) => ({
-          pubkey: new PublicKey(address),
-          isWritable: true,
-          isSigner: false,
-        })),
-      )
-      .preInstructions([computeIx(400_000)])
-      .rpc();
+    await sendTx(
+      connection,
+      wallet,
+      program.methods
+        .finalizeTickets()
+        .accounts({ pool })
+        .remainingAccounts(
+          batch.map((address) => ({
+            pubkey: new PublicKey(address),
+            isWritable: true,
+            isSigner: false,
+          })),
+        )
+        .preInstructions([computeIx(400_000)]),
+    );
   }
 }
 
@@ -607,9 +712,10 @@ export async function lockChainPool(
   poolAddress: string,
 ): Promise<void> {
   const program = walletProgram(connection, wallet);
-  await program.methods
-    .lockPool()
-    .accounts({ pool: new PublicKey(poolAddress) })
-    .rpc();
+  await sendTx(
+    connection,
+    wallet,
+    program.methods.lockPool().accounts({ pool: new PublicKey(poolAddress) }),
+  );
 }
 
