@@ -145,10 +145,16 @@ export async function fetchChainSnapshot(): Promise<ChainSnapshot> {
     return { config: null, pools: [], tickets: [], markets: {} };
   }
   const program = readProgram();
-  const [pools, tickets] = (await Promise.all([
+  const [allPools, tickets] = (await Promise.all([
     program.account.pool.all([{ dataSize: 1107 }]),
     program.account.ticket.all([{ dataSize: 100 }]),
   ])) as [ChainPoolEntry[], ChainTicketEntry[]];
+
+  // The program does not pin the collateral mint yet, so ignore pools backed by
+  // anything other than USDC instead of displaying them as dollar pools.
+  const pools = allPools.filter(({ account }) =>
+    (account.collateralMint as PublicKey).equals(USDC_MINT),
+  );
 
   let config: Record<string, any> | null = null;
   try {
