@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,6 +27,7 @@ import {
   StatusPill,
 } from '@/components/ui';
 import { PoolCard } from '@/components/PoolCard';
+import { MarketDetailsModal } from '@/components/MarketDetailsModal';
 
 function FeaturedSpotlight({ view, now }: { view: PoolView; now: number }) {
   const { pool } = view;
@@ -126,7 +127,13 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: str
   );
 }
 
-function LiveMarketCard({ market }: { market: MarketSummary }) {
+function LiveMarketCard({
+  market,
+  onDetails,
+}: {
+  market: MarketSummary;
+  onDetails: () => void;
+}) {
   const tone = CATEGORY_TONE[market.category];
   return (
     <Panel className="flex flex-col p-4" hover>
@@ -149,12 +156,21 @@ function LiveMarketCard({ market }: { market: MarketSummary }) {
         <span className="ps-num text-[10px] text-[var(--color-muted)]">
           market {market.id.slice(0, 10)}
         </span>
-        <Link
-          to={`/create?market=${encodeURIComponent(market.id)}`}
-          className="text-[11px] text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
-        >
-          Use in a pool
-        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onDetails}
+            className="text-[11px] text-[var(--color-muted)] underline decoration-[var(--color-line-2)] underline-offset-4 transition hover:text-[var(--color-paper)]"
+          >
+            Details
+          </button>
+          <Link
+            to={`/create?market=${encodeURIComponent(market.id)}`}
+            className="text-[11px] text-[var(--color-lime)] underline decoration-[rgba(201,249,90,0.4)] underline-offset-4"
+          >
+            Use in a pool
+          </Link>
+        </div>
       </div>
     </Panel>
   );
@@ -163,6 +179,7 @@ function LiveMarketCard({ market }: { market: MarketSummary }) {
 export function Discover() {
   const { views, now } = usePoolViews();
   const mode = useSettings((state) => state.mode);
+  const [details, setDetails] = useState<MarketSummary | null>(null);
   const { markets: liveMarkets, isLoading: liveLoading } = useLiveMarkets();
 
   const featured =
@@ -270,7 +287,11 @@ export function Discover() {
                   <Skeleton key={index} className="h-40 rounded-[var(--radius-card)]" />
                 ))
               : liveMarkets.slice(0, 3).map((market) => (
-                  <LiveMarketCard key={market.id} market={market} />
+                  <LiveMarketCard
+                    key={market.id}
+                    market={market}
+                    onDetails={() => setDetails(market)}
+                  />
                 ))}
           </div>
         </section>
@@ -375,6 +396,14 @@ export function Discover() {
           </Link>
         </div>
       </section>
+
+      <MarketDetailsModal
+        market={details}
+        now={now}
+        live={mode === 'live'}
+        onClose={() => setDetails(null)}
+        createHref={details ? `/create?market=${encodeURIComponent(details.id)}` : undefined}
+      />
     </div>
   );
 }

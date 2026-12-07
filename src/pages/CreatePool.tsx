@@ -37,6 +37,7 @@ import {
   WalletAvatar,
 } from '@/components/ui';
 import { MarketCard } from '@/components/MarketCard';
+import { MarketDetailsModal } from '@/components/MarketDetailsModal';
 import { CategoryTag } from '@/components/LegRow';
 
 const STEPS = ['Basics', 'Markets', 'Stakes', 'Timing', 'Review'];
@@ -154,6 +155,7 @@ export function CreatePool() {
   const protocol = useProtocolConfig(onChain);
 
   const [step, setStep] = useState(0);
+  const [details, setDetails] = useState<MarketSummary | null>(null);
   const [name, setName] = useState(() => searchParams.get('name') ?? '');
   const [description, setDescription] = useState(
     () => searchParams.get('description') ?? '',
@@ -573,21 +575,29 @@ export function CreatePool() {
                       <Skeleton key={index} className="h-44 w-full rounded-xl" />
                     ))
                   : filtered.map((market) => (
-                      <MarketCard
-                        key={market.id}
-                        market={market}
-                        selected={selected.includes(market.id)}
-                        disabledReason={
-                          !selected.includes(market.id) && selected.length >= 8
-                            ? 'Pool is full (8 legs)'
-                            : market.endTs <= now + 300
-                              ? 'Ends too soon to join'
-                              : address && market.authority === address
-                                ? 'You resolve this market'
-                                : undefined
-                        }
-                        onToggle={() => toggleMarket(market.id)}
-                      />
+                      <div key={market.id} className="flex flex-col gap-0.5">
+                        <MarketCard
+                          market={market}
+                          selected={selected.includes(market.id)}
+                          disabledReason={
+                            !selected.includes(market.id) && selected.length >= 8
+                              ? 'Pool is full (8 legs)'
+                              : market.endTs <= now + 300
+                                ? 'Ends too soon to join'
+                                : address && market.authority === address
+                                  ? 'You resolve this market'
+                                  : undefined
+                          }
+                          onToggle={() => toggleMarket(market.id)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDetails(market)}
+                          className="self-end px-1 text-[11px] text-[var(--color-muted)] underline decoration-[var(--color-line-2)] underline-offset-4 transition hover:text-[var(--color-paper)]"
+                        >
+                          Details
+                        </button>
+                      </div>
                     ))}
               </div>
               {!marketsLoading && filtered.length === 0 ? (
@@ -863,6 +873,22 @@ export function CreatePool() {
           </Panel>
         </div>
       </div>
+
+      <MarketDetailsModal
+        market={details}
+        now={now}
+        live={mode === 'live'}
+        onClose={() => setDetails(null)}
+        selected={details ? selected.includes(details.id) : false}
+        onToggle={
+          details
+            ? () => {
+                toggleMarket(details.id);
+                setDetails(null);
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }
