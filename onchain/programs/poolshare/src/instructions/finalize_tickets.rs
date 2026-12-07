@@ -78,9 +78,10 @@ pub fn handler(ctx: Context<FinalizeTickets>) -> Result<()> {
         ticket.is_winner = perfect;
 
         // Persist the fields without closing the account (Account::exit would
-        // close it and destroy the ticket). The 8-byte discriminator stays.
+        // close it and destroy the ticket). AccountSerialize writes the 8-byte
+        // discriminator again, so give it the full account buffer.
         {
-            let mut slice: &mut [u8] = &mut data[8..];
+            let mut slice: &mut [u8] = &mut data[..];
             ticket.try_serialize(&mut slice)?;
         }
 

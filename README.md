@@ -20,12 +20,12 @@ Built for the **Solana Perps & Prediction Markets** hackathon.
 | Settlement core (integer money, ticket evaluation, equal split, success fee, refunds, dust sweep) | **Done**, 52 unit tests |
 | Product UI (Landing, Browse, Create, Pool, Join, My Pools, Results, Rules) | **Done**, responsive |
 | Demo mode with 8 seeded scenarios (one winner, split, no winner, resolving, full, locked, cancelled) | **Done** |
-| Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (182 markets at time of writing) |
+| Live PREDICT devnet markets + probabilities from on-chain reserves | **Done** (2,300+ markets, ~300 open at time of writing) |
 | Wallet connect (Phantom), demo identity fallback | **Done** |
 | OrbitFlare JSON-RPC via a server-side proxy (key never in the bundle) | **Done** |
-| Anchor escrow program (`onchain/`) | **Deployed to devnet** (`2F6Q…ZSTa`), 415 KB, 22 Rust tests |
-| Config + host passes + success-fee split | **Live on devnet**; config initialized, host pass granted |
-| On-chain create + join | **Verified end to end** on devnet (pool `3PXW…fmhZ`) |
+| Anchor escrow program (`onchain/`) | **Deployed to devnet** (`2F6Q…ZSTa`), 415 KB, 23 Rust tests |
+| Config + host passes + success-fee split | **Live on devnet**; 2 USDC pass, config initialized, host pass granted |
+| On-chain create + join + record + finalize + claim | **Verified end to end** on devnet (pool `5d5y…8XdH`, 3.8 USDC payout) |
 | On-chain create/join/claim wired into the UI | **Done** in live mode (Phantom-signed); demo mode stays local |
 
 The app is honest about the boundary: the demo bar says when escrow is simulated, and
@@ -113,9 +113,10 @@ Probabilities are computed the way the swap path does it: reserves are rescaled 
 `lastAccrualTs` to now using `L_eff = L_0 · sqrt(T − t)`, then
 `P(YES) = Φ((y − x) / L_eff)`. Stored reserves alone over-promise on an idle market.
 
-The free OrbitFlare plan aborts large `getProgramAccounts` scans, so market **discovery**
-uses a dedicated endpoint (public devnet by default) while balances, account reads and
-transaction sends go through OrbitFlare. Set `VITE_DISCOVERY_RPC` to move discovery too.
+The free OrbitFlare plan aborts large `getProgramAccounts` scans, so market
+**discovery** and escrow reads use a dedicated endpoint (public devnet by default)
+while wallet balances and signed sends go through OrbitFlare. Set
+`VITE_DISCOVERY_RPC` to move discovery too.
 
 ---
 
@@ -194,8 +195,9 @@ IDL is at `onchain/idl/poolshare.json`; `scripts/validate-idl.cjs` checks it aga
 Rust sizes (Pool 1107, Ticket 100, EntryMarker 73, Config 87, CreatorPass 50 bytes).
 Program id: `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa` — **deployed on devnet**.
 The config is initialized (5% fee, 50/50 split, 2 USDC pass) and a host pass is
-granted. A real create + join cycle was verified on devnet in pool
-`3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ`.
+granted. A full lifecycle was verified on devnet in pool
+`5d5yZ4aVt7bKhx8ajYv9JdiB6PMJuEPuLmj32PqE8XdH`: four tickets, two resolved legs,
+finalize, one perfect ticket, and a 3.8 USDC claim.
 
 ---
 

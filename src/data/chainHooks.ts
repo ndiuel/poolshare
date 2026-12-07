@@ -20,8 +20,8 @@ export function useChainPools(enabled: boolean) {
     queryKey: ['chain', 'snapshot'],
     queryFn: fetchChainSnapshot,
     enabled,
-    staleTime: 15_000,
-    refetchInterval: enabled ? 20_000 : false,
+    staleTime: 30_000,
+    refetchInterval: enabled ? 60_000 : false,
     retry: 1,
   });
 

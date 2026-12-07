@@ -39,15 +39,16 @@ Anchor program in `onchain/`.
 
 Live mode reads the PREDICT pm-AMM program on devnet and computes the implied YES
 probability from on-chain reserves (`L_eff = L_0·sqrt(T−t)`, `P = Φ((y−x)/L_eff)`).
-Market discovery currently returns ~180 live markets. The pool creator picks from those
-real markets; the UI shows live probabilities next to each leg.
+Market discovery returns 2,300+ markets with ~300 open at the time of writing. The
+pool creator picks from those real markets; the UI shows live probabilities next to
+each leg.
 
 The product does not reimplement prediction markets. PREDICT is the venue; PoolShare is
 the social layer that composes its markets into pools.
 
 ## Hosts and config
 
-Host passes are a one-time 20 USDC lifetime pass. Hosts choose the markets, set the
+Host passes are a one-time 2 USDC lifetime pass. Hosts choose the markets, set the
 terms and earn 50% of the 5% success fee; they cannot enter their own pools.
 
 The program admin can change the success fee, the creator split, the pass price, the
@@ -59,13 +60,15 @@ already has entries. Outcomes are never admin-controlled.
 
 | Piece | State |
 |---|---|
-| Settlement math, ticket evaluation, equal split, success fee, dust sweep | Implemented, 52 TS tests + 22 Rust tests |
-| Anchor escrow program (`onchain/`) | Deployed to devnet, 415 KB, 13 instructions, 22 Rust tests |
-| Config + host passes + success-fee split | Live on devnet; config initialized, host pass granted |
-| On-chain create + join | Verified end to end (pool `3PXW…fmhZ`) |
+| Settlement math, ticket evaluation, equal split, success fee, dust sweep | Implemented, 52 TS tests + 23 Rust tests |
+| Anchor escrow program (`onchain/`) | Deployed to devnet, 415 KB, 13 instructions, 23 Rust tests |
+| Config + host passes + success-fee split | Live on devnet; 2 USDC pass, config initialized, host pass granted |
+| On-chain create + join + record + finalize + claim | Verified end to end (pool `5d5y…8XdH`, 3.8 USDC payout) |
+| Collateral pinning | On-chain whitelist of mainnet + devnet USDC |
+| Transaction confirmation | HTTP status polling; no WebSocket dependency |
 | On-chain create/join/claim wired into the UI | Live mode signs with the connected wallet; demo mode is local |
 | Host pass gate + on-chain resolution controls | Wired (purchase, record, finalize, lock) |
-| PREDICT market reads | Live, via OrbitFlare JSON-RPC proxy |
+| PREDICT market reads | Live; discovery and escrow reads on public devnet |
 | Wallet | Phantom adapter; demo identity for the walkthrough |
 
 We are explicit in the UI: the demo bar says when escrow is simulated, and pool cards
@@ -95,8 +98,12 @@ adapter · `@pm-amm/sdk` · Anchor 0.31 · OrbitFlare RPC (server-side proxy).
 
 - Live demo: _add deployed URL_
 - Repo: _add GitHub URL_
+- Demo video: _add 2–3 minute video_
 - Program (devnet): `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa`
-- Verified create + join pool: `3PXWYMptSUM2eaoaCAzqJec9appM3MJTUb8TPGLNfmhZ`
+- Lifecycle pool (create → join → finalize → claim):
+  `5d5yZ4aVt7bKhx8ajYv9JdiB6PMJuEPuLmj32PqE8XdH`
+- Claim transaction:
+  `24xzHi73zfW7ndRTHfg453Ly4o6uNgeyPEHtbEpJNRpJ99uPMkyV9rgUk778hzvJNMed1odmvr3mFdd8bg46EhZh`
 
 ## What's next
 

@@ -41,14 +41,22 @@ Then open **Nobody's Perfect**.
 > "When nobody calls every leg, every entry is refunded in full. No success fee, no
 > house, no funds kept."
 
+## 0:52 — Live settlement proof
+
+Open the settled **E2E Lifecycle** pool in Live mode. Point at the four tickets covering
+all four pick combinations, the one winning ticket, and the 3.8 USDC payout.
+
+> "This is the same flow on devnet: create, join, record both outcomes, finalize and
+> claim. The winner received 3.8 USDC from the vault after the success fee."
+
 ## 0:55 — Live venue
 
 Switch the header to **Live**. Scroll to the live venue section.
 
 > "These are real PREDICT devnet markets. The probability comes from the pm-AMM's
-> on-chain reserves — not a fixture. The free RPC's scan limit is handled with a
-> dedicated discovery endpoint, and OrbitFlare powers reads and sends through a
-> server-side proxy, so the license key never ships in the bundle."
+> on-chain reserves — not a fixture. Market discovery uses a dedicated public endpoint,
+> and OrbitFlare powers the wallet and signed sends through a server-side proxy, so the
+> license key never ships in the bundle."
 
 Click **Use in a pool** on a live market, show the Create flow prefilled with that real
 market.
@@ -60,7 +68,7 @@ Open the program folder in the editor, or show the README.
 > "The escrow is an Anchor program. Pools and tickets are PDAs, the vault is a token
 > account owned by the pool, outcomes are read from the PREDICT account — never typed
 > in by an admin — and finalization is a permissionless batch over frozen tickets.
-> Eighteen Rust tests and forty-seven TypeScript tests cover the money paths."
+> Twenty-three Rust tests and fifty-two TypeScript tests cover the money paths."
 
 Show the settlement test names.
 
