@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useConnection } from '@solana/wallet-adapter-react';
+import { PublicKey } from '@solana/web3.js';
 import {
   ArrowLeft,
   ArrowRight,
@@ -148,6 +150,7 @@ export function CreatePool() {
   const now = useNow(1000);
   const mode = useSettings((store) => store.mode);
   const setMode = useSettings((store) => store.setMode);
+  const { connection } = useConnection();
   const { markets: liveMarkets, isLoading: liveLoading, error: liveError } = useLiveMarkets();
   const { create, purchasePass } = usePoolActions();
   const onChain = useOnChain();
@@ -274,6 +277,35 @@ export function CreatePool() {
       return;
     }
     if (!stepValid) return;
+
+    if (onChain) {
+      if (address) {
+        const balance = await connection
+          .getBalance(new PublicKey(address))
+          .catch(() => null);
+        if (balance !== null && balance < 5_000_000) {
+          toast.error(
+            'This wallet has less than 0.005 devnet SOL. Switch Phantom to Devnet or fund it, then retry.',
+          );
+          return;
+        }
+      }
+      try {
+        const { fetchPredictMarket } = await import('@/protocol/predict');
+        for (const market of chosen) {
+          const live = await fetchPredictMarket(market.address).catch(() => null);
+          if (live && (live.resolved || live.endTs <= now + 300)) {
+            toast.error(
+              `"${market.question}" is no longer open. Pick another market and retry.`,
+            );
+            return;
+          }
+        }
+      } catch {
+        // A read failure should not block the create attempt; the program will validate.
+      }
+    }
+
     setPublishing(true);
     const result = await create({
       name: name.trim(),

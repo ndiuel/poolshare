@@ -69,6 +69,9 @@ function errorMessage(error: unknown): string {
   if (/failed to fetch|fetch failed|network error/i.test(combined)) {
     return 'Could not reach Solana. Check your connection and try again.';
   }
+  if (/unexpected error/i.test(combined)) {
+    return 'Phantom returned an unexpected error. Check that Phantom is on Devnet, has SOL for fees, and reconnect the wallet. If it persists, try the desktop app.';
+  }
 
   const anchorMessage =
     candidate?.error?.errorMessage ??
