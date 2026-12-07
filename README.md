@@ -137,15 +137,38 @@ npm run build
 Environment (`.env.local`, gitignored):
 
 ```bash
-VITE_RPC_URL=https://ny.rpc.orbitflare.com
+VITE_CLUSTER=devnet
+VITE_RPC_URL=https://devnet.rpc.orbitflare.com
 ORBIT_API_KEY=...            # server-only license key, no VITE_ prefix
-VITE_DISCOVERY_RPC=...       # optional, defaults to public devnet
-VITE_POOLSHARE_PROGRAM_ID=   # set after the escrow program is deployed
+RPC_UPSTREAM=https://devnet.rpc.orbitflare.com
+VITE_DISCOVERY_RPC=https://api.devnet.solana.com   # optional
+VITE_POOLSHARE_PROGRAM_ID=2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa
 ```
 
 The browser calls `/api/rpc`. Locally a Vite middleware proxies it; in production
 `api/rpc.js` (Vercel) does the same, injecting the license key server-side. This keeps
 the key out of the client bundle and avoids the endpoint's missing CORS headers.
+
+### Deploying to Vercel
+
+1. Import the GitHub repo. Vercel detects Vite; build is `npm run build`, output `dist`.
+2. In **Project → Settings → Environment Variables**, add:
+
+   | Name | Value | Scope |
+   |---|---|---|
+   | `VITE_CLUSTER` | `devnet` | Production, Preview |
+   | `VITE_RPC_URL` | `https://devnet.rpc.orbitflare.com` | Production, Preview |
+   | `VITE_POOLSHARE_PROGRAM_ID` | `2F6Q…ZSTa` | Production, Preview |
+   | `VITE_DISCOVERY_RPC` | `https://api.devnet.solana.com` | Production, Preview |
+   | `ORBIT_API_KEY` | your OrbitFlare license key | Production, Preview |
+   | `RPC_UPSTREAM` | `https://devnet.rpc.orbitflare.com` | Production, Preview |
+
+3. Redeploy. `VITE_*` values are baked into the static bundle at build time, so changing
+   one requires a new deployment. `ORBIT_API_KEY` is read only by `api/rpc.js` at
+   request time and never reaches the browser.
+
+`vercel.json` rewrites the app routes to `index.html`, so a direct link to
+`/pools/<id>/results` works. `/api/rpc` is left to the serverless function.
 
 ---
 

@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/pools", "destination": "/index.html" },
+    { "source": "/pools/:path*", "destination": "/index.html" },
+    { "source": "/create", "destination": "/index.html" },
+    { "source": "/me", "destination": "/index.html" },
+    { "source": "/rules", "destination": "/index.html" }
+  ]
+}
