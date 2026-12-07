@@ -435,7 +435,7 @@ export function CreatePool() {
           <div className="ps-eyebrow mb-1">Escrow</div>
           <span className="ps-chip">
             <span className={cn('ps-dot', onChain ? 'text-[var(--color-lime)]' : 'text-[var(--color-amber)]')} />
-            {onChain ? 'On-chain escrow' : 'Demo simulation'}
+            {onChain ? 'Devnet escrow' : 'Demo simulation'}
           </span>
         </div>
       </div>

@@ -69,7 +69,7 @@ function DemoBar() {
             PREDICT {NETWORK_LABEL} markets are live. Pools are on-chain; your wallet signs the
             entry and claim.
           </span>
-          <span className="whitespace-nowrap sm:hidden">PREDICT · on-chain</span>
+          <span className="whitespace-nowrap sm:hidden">Devnet · on-chain</span>
           <Link
             to="/create"
             className="ml-auto shrink-0 underline decoration-[var(--color-line-2)] underline-offset-4 hover:text-[var(--color-paper)]"
