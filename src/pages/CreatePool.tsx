@@ -155,6 +155,7 @@ export function CreatePool() {
   const { create, purchasePass } = usePoolActions();
   const onChain = useOnChain();
   const { pass, isLoading: passLoading } = useCreatorPass(address, onChain);
+  const hasPass = Boolean(pass && !pass.revoked);
   const protocol = useProtocolConfig(onChain);
 
   const [step, setStep] = useState(0);
@@ -272,7 +273,7 @@ export function CreatePool() {
       toast.error('Connect a wallet to create a pool');
       return;
     }
-    if (onChain && !pass) {
+    if (onChain && !hasPass) {
       toast.error('A host pass is required to create a pool');
       return;
     }
@@ -348,7 +349,7 @@ export function CreatePool() {
     );
   }
 
-  if (onChain && (!address || !pass)) {
+  if (onChain && (!address || !hasPass)) {
     return (
       <div className="mx-auto max-w-xl">
         <Link
@@ -859,7 +860,7 @@ export function CreatePool() {
                 Continue <ArrowRight size={14} />
               </Button>
             ) : (
-              <Button variant="lime" onClick={submit} disabled={!stepValid || publishing || (onChain && !pass)} loading={publishing}>
+              <Button variant="lime" onClick={submit} disabled={!stepValid || publishing || (onChain && !hasPass)} loading={publishing}>
                 Publish pool
               </Button>
             )}

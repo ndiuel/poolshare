@@ -63,6 +63,9 @@ function errorMessage(error: unknown): string {
   if (/UnsupportedCollateralMint/i.test(combined)) {
     return 'Only USDC is accepted for pools and passes.';
   }
+  if (/PassAlreadyActive/i.test(combined)) {
+    return 'This wallet already has an active host pass.';
+  }
   if (/wallet not connected/i.test(combined)) {
     return 'Connect a wallet first.';
   }

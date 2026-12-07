@@ -130,6 +130,8 @@ pub enum PoolError {
     InvalidTokenAccount,
     #[msg("Collateral must be USDC")]
     UnsupportedCollateralMint,
+    #[msg("This wallet already has an active host pass")]
+    PassAlreadyActive,
 }
 
 impl From<PredictError> for PoolError {

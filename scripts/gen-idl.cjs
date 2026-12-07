@@ -368,6 +368,7 @@ const errors = [
   ['InvalidAdmin', 'Admin cannot be the default public key'],
   ['InvalidTokenAccount', 'Token account does not match the expected owner or mint'],
   ['UnsupportedCollateralMint', 'Collateral must be USDC'],
+  ['PassAlreadyActive', 'This wallet already has an active host pass'],
 ].map(([name, msg], index) => ({ code: 6000 + index, name, msg }));
 
 const idl = {

@@ -31,7 +31,7 @@ pub struct PurchaseCreatorPass<'info> {
     pub treasury_token_account: Account<'info, TokenAccount>,
 
     #[account(
-        init,
+        init_if_needed,
         payer = buyer,
         space = CreatorPass::SPACE,
         seeds = [CREATOR_SEED, buyer.key().as_ref()],
@@ -53,6 +53,10 @@ pub fn handler(ctx: Context<PurchaseCreatorPass>) -> Result<()> {
     require!(
         crate::mints::is_supported_collateral(&ctx.accounts.collateral_mint.key()),
         PoolError::UnsupportedCollateralMint
+    );
+    require!(
+        ctx.accounts.pass.wallet != ctx.accounts.buyer.key() || ctx.accounts.pass.revoked,
+        PoolError::PassAlreadyActive
     );
 
     token::transfer(
