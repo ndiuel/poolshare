@@ -227,6 +227,15 @@ export function CreatePool() {
   const earliestEnd = chosen.length > 0 ? Math.min(...chosen.map((market) => market.endTs)) : Infinity;
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
+  const legHint =
+    chosen.length < 2 || errors.legs
+      ? errors.legs ?? 'Pick at least 2 markets to continue.'
+      : null;
+
+  useEffect(() => {
     if (chosen.length === 0) return;
     if (deadline > earliestEnd - 60) {
       setDeadline(Math.max(now + 300, earliestEnd - 3_600));
@@ -479,8 +488,14 @@ export function CreatePool() {
                 <div>
                   <h2 className="ps-display text-xl">Pick the legs</h2>
                 </div>
-                <span className="ps-chip ps-chip-strong">{chosen.length}/8 selected</span>
+                <span className="ps-chip ps-chip-strong">
+                  {chosen.length} selected · 2–8 legs
+                </span>
               </div>
+
+              {legHint ? (
+                <p className="mt-2 text-[12px] text-[#ffb0a6]">{legHint}</p>
+              ) : null}
 
               <div className="relative mt-4">
                 <Search
@@ -565,7 +580,11 @@ export function CreatePool() {
                         disabledReason={
                           !selected.includes(market.id) && selected.length >= 8
                             ? 'Pool is full (8 legs)'
-                            : undefined
+                            : market.endTs <= now + 300
+                              ? 'Ends too soon to join'
+                              : address && market.authority === address
+                                ? 'You resolve this market'
+                                : undefined
                         }
                         onToggle={() => toggleMarket(market.id)}
                       />
