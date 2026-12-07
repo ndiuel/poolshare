@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   FlaskConical,
   Link2,
   Lock,
+  Share2,
   ShieldCheck,
   Split,
   Users,
@@ -35,6 +36,7 @@ import {
 } from '@/components/ui';
 import { CategoryTag } from '@/components/LegRow';
 import { ChainControls } from '@/components/ChainControls';
+import { SharePoolModal } from '@/components/SharePoolModal';
 import { NotFound } from './NotFound';
 
 function PickDot({ side }: { side: Side | null }) {
@@ -129,6 +131,8 @@ export function PoolDetail() {
   const { address } = useActiveWallet();
   const { claim } = usePoolActions();
   const [showAll, setShowAll] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [searchParams] = useSearchParams();
 
   if (loading && !view) {
     return (
@@ -141,6 +145,17 @@ export function PoolDetail() {
   if (!view) return <NotFound />;
 
   const { pool, status, myTicket } = view;
+  const referrer = searchParams.get('ref');
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/pools/${pool.id}?ref=${encodeURIComponent(address ?? pool.creator)}`
+      : '';
+  const ticketShareUrl =
+    typeof window !== 'undefined' && myTicket
+      ? `${window.location.origin}/pools/${pool.id}/join?picks=${myTicket.picks
+          .map((pick) => (pick === 'YES' ? 'Y' : 'N'))
+          .join(',')}&ref=${encodeURIComponent(address ?? pool.creator)}`
+      : '';
   const revealed = status !== 'OPEN';
   const participants = showAll ? view.tickets : view.tickets.slice(0, 10);
   const joinable = status === 'OPEN' && !myTicket && pool.creator !== address;
@@ -176,13 +191,18 @@ export function PoolDetail() {
               <WalletAvatar address={pool.creator} size={18} />
               created by <span className="ps-num">{shortAddress(pool.creator, 5)}</span>
             </span>
+            {referrer && referrer !== pool.creator ? (
+              <span className="ps-chip">invited by {shortAddress(referrer, 4)}</span>
+            ) : null}
             <span className="flex items-center gap-1.5">
               <Clock size={11} />
               {status === 'OPEN'
                 ? `closes in ${formatCountdown(pool.entryDeadline, now)}`
                 : `closed ${formatDateTime(pool.entryDeadline)}`}
             </span>
-            <CopyButton value={typeof window !== 'undefined' ? window.location.href : ''} label="Share" />
+            <Button variant="ghost" size="sm" onClick={() => setShareOpen(true)}>
+              <Share2 size={12} /> Share
+            </Button>
           </div>
         </div>
       </div>
@@ -435,7 +455,10 @@ export function PoolDetail() {
                   <div className="rounded-lg border border-[var(--color-line)] bg-black/25 px-3 py-2.5">
                     <div className="flex items-center justify-between">
                       <span className="ps-eyebrow">Your ticket</span>
-                      <span className="ps-chip ps-chip-strong">{pool.legs.length} picks</span>
+                      <div className="flex items-center gap-2">
+                        <span className="ps-chip ps-chip-strong">{pool.legs.length} picks</span>
+                        <CopyButton value={ticketShareUrl} label="Share ticket" />
+                      </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {myTicket.picks.map((pick, index) => (
@@ -508,6 +531,13 @@ export function PoolDetail() {
           </div>
         </div>
       </div>
+
+      <SharePoolModal
+        view={view}
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        shareUrl={shareUrl}
+      />
     </div>
   );
 }

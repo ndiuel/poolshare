@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,8 +39,15 @@ export function JoinPool() {
   const markets = useMarketMap();
   const { address, demo } = useActiveWallet();
   const { join } = usePoolActions();
+  const [searchParams] = useSearchParams();
+  const sharedPicks = searchParams.get('picks');
 
-  const [picks, setPicks] = useState<(Side | null)[]>([]);
+  const [picks, setPicks] = useState<(Side | null)[]>(() => {
+    if (!sharedPicks) return [];
+    return sharedPicks.split(',').map((value) =>
+      value === 'Y' ? 'YES' : value === 'N' ? 'NO' : null,
+    );
+  });
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -188,6 +195,12 @@ export function JoinPool() {
           <div className="ps-num text-lg">{formatCountdown(pool.entryDeadline, now)}</div>
         </div>
       </div>
+
+      {sharedPicks ? (
+        <div className="mt-4 rounded-xl border border-[rgba(201,249,90,0.25)] bg-[rgba(201,249,90,0.05)] px-4 py-3 text-[12px] text-[var(--color-lime)]">
+          Copied ticket — review the picks before you lock yours in.
+        </div>
+      ) : null}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="space-y-3">

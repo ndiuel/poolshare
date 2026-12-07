@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Code2, Compass, PlusCircle, ScrollText, Ticket } from 'lucide-react';
+import { Code2, Compass, PlusCircle, ScrollText, Ticket, Trophy } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { ConnectButton, ModePill } from '@/wallet/ConnectButton';
 import { CLUSTER, HAS_CUSTOM_RPC, NETWORK_LABEL, POOLSHARE_PROGRAM_ID, explorerAddress, useSettings } from '@/state/settings';
@@ -39,6 +39,7 @@ export function Brand({
 const NAV = [
   { to: '/pools', label: 'Pools', icon: Compass, end: false },
   { to: '/create', label: 'Create', icon: PlusCircle, end: false },
+  { to: '/leaderboard', label: 'Leaders', icon: Trophy, end: false },
   { to: '/me', label: 'My pools', icon: Ticket, end: false },
 ];
 
@@ -163,6 +164,7 @@ function Footer() {
 
           <FooterColumn title="Product">
             <Link to="/pools">Discover pools</Link>
+            <Link to="/leaderboard">Leaderboard</Link>
             <Link to="/create">Create a pool</Link>
             <Link to="/me">My pools</Link>
           </FooterColumn>
@@ -220,7 +222,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function MobileNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[rgba(5,9,22,0.94)] backdrop-blur-xl md:hidden">
-      <div className="grid grid-cols-3">
+      <div className="grid grid-cols-4">
         {NAV.map((item) => {
           const Icon = item.icon;
           return (

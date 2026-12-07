@@ -23,6 +23,8 @@ and where it does it is custodial or takes a rake.
 - **Win** only by calling every leg. Perfect tickets split the pot equally, after a 5%
   success fee that is split between the host and the platform.
 - **Refund** if nobody is perfect: every entry goes back in full, with no fee.
+- **Share** a pool with a referral link, a 1200×630 card, or a copy-a-friend's-ticket link.
+- **Leaderboard** for host earnings and perfect-ticket winners.
 - **No fee** on entries, losing tickets or refunds. Winners pay a 5% success fee, split
   50/50 with the host. The fee is charged only when at least one perfect ticket exists.
 

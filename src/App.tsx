@@ -9,6 +9,7 @@ import { CreatePool } from '@/pages/CreatePool';
 import { PoolDetail } from '@/pages/PoolDetail';
 import { JoinPool } from '@/pages/JoinPool';
 import { MyPools } from '@/pages/MyPools';
+import { Leaderboard } from '@/pages/Leaderboard';
 import { Results } from '@/pages/Results';
 import { Rules } from '@/pages/Rules';
 import { NotFound } from '@/pages/NotFound';
@@ -37,6 +38,7 @@ export function App() {
               <Route path="pools/:poolId/join" element={<JoinPool />} />
               <Route path="pools/:poolId/results" element={<Results />} />
               <Route path="me" element={<MyPools />} />
+              <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="rules" element={<Rules />} />
               <Route path="*" element={<NotFound />} />
             </Route>
