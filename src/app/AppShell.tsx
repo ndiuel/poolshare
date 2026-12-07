@@ -17,12 +17,18 @@ function BrandMark({ size = 26 }: { size?: number }) {
   );
 }
 
-export function Brand({ withWordmark = true }: { withWordmark?: boolean }) {
+export function Brand({
+  withWordmark = true,
+  wordmarkClassName,
+}: {
+  withWordmark?: boolean;
+  wordmarkClassName?: string;
+}) {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="PoolShare home">
       <BrandMark />
       {withWordmark ? (
-        <span className="ps-display text-[17px] tracking-[-0.04em]">
+        <span className={cn('ps-display text-[17px] tracking-[-0.04em]', wordmarkClassName)}>
           POOL<span className="text-[var(--color-lime)]">SHARE</span>
         </span>
       ) : null}
@@ -54,12 +60,16 @@ function DemoBar() {
         <div className="ps-container flex items-center gap-2 py-1.5 text-[11px] text-[var(--color-muted)]">
           <span className="ps-dot ps-dot-live text-[var(--color-sky)]" />
           <span className="font-mono uppercase tracking-wider text-[var(--color-sky)]">Live</span>
-          {HAS_CUSTOM_RPC ? <span className="ps-chip">OrbitFlare RPC</span> : null}
+          {HAS_CUSTOM_RPC ? (
+            <span className="hidden sm:inline-flex">
+              <span className="ps-chip">OrbitFlare RPC</span>
+            </span>
+          ) : null}
           <span className="hidden sm:inline">
             PREDICT {NETWORK_LABEL} markets are live. Pools are on-chain; your wallet signs the
             entry and claim.
           </span>
-          <span className="sm:hidden">PREDICT markets · on-chain pools</span>
+          <span className="whitespace-nowrap sm:hidden">PREDICT · on-chain</span>
           <Link
             to="/create"
             className="ml-auto shrink-0 underline decoration-[var(--color-line-2)] underline-offset-4 hover:text-[var(--color-paper)]"
@@ -104,8 +114,8 @@ function DemoBar() {
 function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-line)] bg-[rgba(5,9,22,0.86)] backdrop-blur-xl">
-      <div className="ps-container flex h-16 items-center gap-6">
-        <Brand />
+      <div className="ps-container flex h-16 items-center gap-3 sm:gap-6">
+        <Brand wordmarkClassName="hidden sm:inline" />
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => (
             <NavLink
@@ -138,7 +148,7 @@ function Header() {
 function Footer() {
   return (
     <footer className="mt-16 border-t border-[var(--color-line)]">
-      <div className="ps-container py-12">
+      <div className="ps-container py-12 pb-28 md:pb-12">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Brand />

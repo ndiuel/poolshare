@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { ChevronDown, LogOut, Wallet } from 'lucide-react';
+import { ChevronDown, ExternalLink, LogOut, Wallet } from 'lucide-react';
 import { WalletAvatar, Button, Modal, CopyButton } from '@/components/ui';
 import { shortAddress } from '@/lib/time';
 import { toast } from '@/lib/toast';
@@ -13,6 +13,19 @@ export function ConnectButton() {
   const mode = useSettings((state) => state.mode);
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const isMobile =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(max-width: 767px)').matches ||
+      (typeof navigator !== 'undefined' &&
+        (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.userAgent)))));
+  const anyWalletReady = wallets.some(
+    (wallet) => wallet.readyState === 'Installed' || wallet.readyState === 'Loadable',
+  );
+  const phantomLink =
+    typeof window !== 'undefined'
+      ? `https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`
+      : 'https://phantom.app';
 
   if (connected && publicKey) {
     const address = publicKey.toBase58();
@@ -84,15 +97,35 @@ export function ConnectButton() {
           {CLUSTER === 'mainnet-beta' ? 'SOL + USDC' : 'devnet SOL + devnet USDC'}.
         </p>
 
+        {isMobile && !anyWalletReady ? (
+          <a
+            href={phantomLink}
+            className="ps-btn ps-btn-primary ps-btn-block mb-4"
+          >
+            Open in Phantom <ExternalLink size={14} />
+          </a>
+        ) : null}
+        {isMobile && !anyWalletReady ? (
+          <p className="-mt-1 mb-4 text-[11px] leading-relaxed text-[var(--color-muted)]">
+            Mobile wallets work inside the wallet's in-app browser. Open PoolShare in Phantom,
+            then connect from there.
+          </p>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           {wallets.map((wallet) => {
             const ready = wallet.readyState === 'Installed' || wallet.readyState === 'Loadable';
+            const needsMobileLink = isMobile && !ready;
             return (
               <button
                 key={wallet.adapter.name}
                 type="button"
                 disabled={connecting}
                 onClick={async () => {
+                  if (needsMobileLink) {
+                    window.location.href = phantomLink;
+                    return;
+                  }
                   try {
                     select(wallet.adapter.name);
                     await connect();
@@ -115,10 +148,16 @@ export function ConnectButton() {
                 <span className="flex-1">
                   <span className="block text-sm font-semibold">{wallet.adapter.name}</span>
                   <span className="block text-xs text-[var(--color-muted)]">
-                    {ready ? 'Detected' : 'Not installed — install the extension'}
+                    {ready
+                      ? 'Detected'
+                      : needsMobileLink
+                        ? 'Open inside the Phantom app'
+                        : 'Not installed — install the extension'}
                   </span>
                 </span>
-                <span className="ps-chip">{ready ? 'Connect' : 'Install'}</span>
+                <span className="ps-chip">
+                  {ready ? 'Connect' : needsMobileLink ? 'Open' : 'Install'}
+                </span>
               </button>
             );
           })}
