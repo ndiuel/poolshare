@@ -52,7 +52,7 @@ export function LegRow({
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--color-muted)]">
           <span className="flex items-center gap-1">
             {resolved ? <Lock size={10} /> : <Clock size={10} />}
-            {resolved ? 'Resolved' : `Ends ${formatDateTime(leg.endTs)} UTC`}
+            {resolved ? 'Resolved' : `Ends ${formatDateTime(leg.endTs)}`}
           </span>
           <span className="ps-num">market {leg.marketId.slice(0, 10)}</span>
         </div>

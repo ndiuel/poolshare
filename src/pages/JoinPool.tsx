@@ -231,7 +231,7 @@ export function JoinPool() {
                       {market ? <CategoryTag market={market} /> : null}
                     </div>
                     <div className="mt-1 text-[11px] text-[var(--color-muted)]">
-                      Ends {formatDateTime(leg.endTs)} UTC
+                      Ends {formatDateTime(leg.endTs)}
                     </div>
                     {market ? <ProbBar bps={market.probabilityBps} className="mt-3 max-w-[320px]" /> : null}
                   </div>

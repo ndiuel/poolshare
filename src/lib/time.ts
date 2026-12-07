@@ -29,7 +29,7 @@ export function formatDateTime(ts: number): string {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-    timeZone: 'UTC',
+    timeZoneName: 'short',
   }).format(new Date(ts * 1000));
 }
 
@@ -38,7 +38,6 @@ export function formatDate(ts: number): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    timeZone: 'UTC',
   }).format(new Date(ts * 1000));
 }
 

@@ -143,7 +143,7 @@ export function Results() {
               <span className="text-sm font-semibold">Not resolved yet</span>
             </div>
             <p className="mt-1.5 text-[13px] text-[var(--color-muted)]">
-              Entries close {formatDateTime(pool.entryDeadline)} UTC. Outcomes are recorded after
+              Entries close {formatDateTime(pool.entryDeadline)}. Outcomes are recorded after
               each market ends.
             </p>
           </div>
@@ -214,7 +214,7 @@ export function Results() {
                         {market ? <CategoryTag market={market} /> : null}
                       </div>
                       <div className="mt-1 text-[11px] text-[var(--color-muted)]">
-                        Ends {formatDateTime(leg.endTs)} UTC
+                        Ends {formatDateTime(leg.endTs)}
                       </div>
                     </div>
                     <div className="shrink-0 text-right">

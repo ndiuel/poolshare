@@ -180,7 +180,7 @@ export function PoolDetail() {
               <Clock size={11} />
               {status === 'OPEN'
                 ? `closes in ${formatCountdown(pool.entryDeadline, now)}`
-                : `closed ${formatDateTime(pool.entryDeadline)} UTC`}
+                : `closed ${formatDateTime(pool.entryDeadline)}`}
             </span>
             <CopyButton value={typeof window !== 'undefined' ? window.location.href : ''} label="Share" />
           </div>
@@ -261,7 +261,7 @@ export function PoolDetail() {
                           {market ? <CategoryTag market={market} /> : null}
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--color-muted)]">
-                          <span>Ends {formatDateTime(leg.endTs)} UTC</span>
+                          <span>Ends {formatDateTime(leg.endTs)}</span>
                           <span className="ps-num">market {leg.marketId.slice(0, 12)}</span>
                         </div>
                         {market && !outcome ? (

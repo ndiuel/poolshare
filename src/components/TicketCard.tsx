@@ -41,7 +41,7 @@ export function TicketCard({
             Ticket · {formatUsdc(ticket.entryAmount)} entry
           </div>
           <div className="mt-1 text-[11px] text-[var(--color-muted)]">
-            {formatDateTime(ticket.createdAt)} UTC
+            {formatDateTime(ticket.createdAt)}
           </div>
         </div>
         {settled ? (

@@ -54,7 +54,7 @@ export function MarketCard({
       <div>
         <div className="text-sm font-medium leading-snug">{market.question}</div>
         <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
-          <Clock size={10} /> Ends {formatDateTime(market.endTs)} UTC
+          <Clock size={10} /> Ends {formatDateTime(market.endTs)}
         </div>
       </div>
 

@@ -702,7 +702,7 @@ export function CreatePool() {
                 error={errors.entryDeadline}
                 hint={
                   Number.isFinite(earliestEnd)
-                    ? `Earliest leg ends ${formatDateTime(earliestEnd)} UTC`
+                    ? `Earliest leg ends ${formatDateTime(earliestEnd)}`
                     : 'Pick markets first to see the latest allowed close'
                 }
               >
