@@ -22,20 +22,64 @@ export type ActionResult =
   | { ok: false; error: string };
 
 function errorMessage(error: unknown): string {
-  const raw =
+  const candidate = error as {
+    message?: string;
+    logs?: string[];
+    transactionLogs?: string[];
+    transactionMessage?: string;
+    error?: { errorMessage?: string; errorCode?: { code?: string } };
+  };
+  const message =
     error instanceof Error
       ? error.message
-      : typeof (error as { message?: string })?.message === 'string'
-        ? String((error as { message?: string }).message)
-        : (error as { logs?: string[] })?.logs?.at(-1) ?? 'Transaction failed';
-  const message = raw.slice(0, 220);
-  if (/recent blockhash|blockhash not found/i.test(message)) {
-    return 'Could not get a recent blockhash. Make sure your wallet is on the same network and retry.';
+      : typeof candidate?.message === 'string'
+        ? candidate.message
+        : 'Transaction failed';
+  const logs = candidate?.logs ?? candidate?.transactionLogs ?? [];
+  const combined = [message, candidate?.transactionMessage ?? '', ...logs].join('\n');
+
+  if (/user rejected|rejected the request|declined the request/i.test(combined)) {
+    return 'You rejected the request in Phantom. Nothing was sent.';
   }
-  if (/not confirmed in/i.test(message)) {
+  if (
+    /signature verification|failed to verify signature|invalid signature|missing signature/i.test(
+      combined,
+    )
+  ) {
+    return 'Phantom signed a different account, or the transaction expired. Reconnect the wallet, make sure Phantom is on Devnet, and try again.';
+  }
+  if (/recent blockhash|blockhash not found/i.test(combined)) {
+    return 'Could not get a recent blockhash. Make sure your wallet is on Devnet and retry.';
+  }
+  if (/not confirmed in/i.test(combined)) {
     return 'Transaction sent but confirmation timed out. Check My pools before retrying.';
   }
-  return message;
+  if (/insufficient funds|insufficient lamports|not enough sol/i.test(combined)) {
+    return 'Not enough SOL for the transaction fee, or USDC for the entry.';
+  }
+  if (/CreatorPassRequired/i.test(combined)) {
+    return 'Your wallet needs an active host pass before it can create a pool.';
+  }
+  if (/UnsupportedCollateralMint/i.test(combined)) {
+    return 'Only USDC is accepted for pools and passes.';
+  }
+  if (/wallet not connected/i.test(combined)) {
+    return 'Connect a wallet first.';
+  }
+  if (/failed to fetch|fetch failed|network error/i.test(combined)) {
+    return 'Could not reach Solana. Check your connection and try again.';
+  }
+
+  const anchorMessage =
+    candidate?.error?.errorMessage ??
+    /Error Message:\s*([^\n]+)/i.exec(combined)?.[1]?.trim();
+  if (anchorMessage) return anchorMessage.slice(0, 200);
+
+  const clean = message.replace(/\s+/g, ' ').trim();
+  if (!clean || clean.startsWith('{') || clean.startsWith('[')) {
+    return 'The transaction failed. Refresh and try again.';
+  }
+  return clean.slice(0, 200);
 }
 
 /**
@@ -60,6 +104,9 @@ export function usePoolActions() {
           signTransaction: wallet.signTransaction as WalletLike['signTransaction'],
           signAllTransactions:
             wallet.signAllTransactions as WalletLike['signAllTransactions'],
+          sendTransaction: wallet.sendTransaction
+            ? (wallet.sendTransaction as WalletLike['sendTransaction'])
+            : undefined,
         }
       : null;
 

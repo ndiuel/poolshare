@@ -357,6 +357,7 @@ export interface WalletLike {
   publicKey: PublicKey;
   signTransaction: (transaction: unknown) => Promise<unknown>;
   signAllTransactions: (transactions: unknown[]) => Promise<unknown[]>;
+  sendTransaction?: (transaction: Transaction, connection: Connection) => Promise<string>;
 }
 
 export interface CreateChainInput {
@@ -448,6 +449,15 @@ async function sendTx(
   if (!tx.recentBlockhash) {
     tx.recentBlockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
   }
+
+  // Phantom mobile is more reliable when it signs and sends in one step than
+  // when the app serializes a transaction it signed.
+  if (wallet.sendTransaction) {
+    const signature = await wallet.sendTransaction(tx, connection);
+    await confirmSignature(connection, signature);
+    return signature;
+  }
+
   const signed = (await wallet.signTransaction(tx)) as Transaction;
   const signature = await connection.sendRawTransaction(signed.serialize(), {
     skipPreflight: false,
