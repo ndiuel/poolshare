@@ -192,6 +192,44 @@ export async function fetchChainSnapshot(): Promise<ChainSnapshot> {
   return { config, pools, tickets, markets };
 }
 
+/**
+ * Read one pool directly, instead of waiting for the whole-account snapshot.
+ * Used right after `create_pool`, where the snapshot cache cannot contain the
+ * new pool yet and a failed scan would otherwise strand the page on NotFound.
+ */
+export async function fetchChainPool(
+  poolAddress: string,
+): Promise<{
+  pool: ChainPoolEntry;
+  tickets: ChainTicketEntry[];
+  markets: Record<string, MarketSummary>;
+} | null> {
+  if (!PROGRAM_ID) return null;
+  const program = readProgram();
+  const pool = new PublicKey(poolAddress);
+  const account = (await program.account.pool
+    .fetchNullable(pool)
+    .catch(() => null)) as Record<string, any> | null;
+  if (!account) return null;
+
+  // Ticket layout: 8-byte discriminator, then `pool: Pubkey`.
+  const tickets = (await program.account.ticket
+    .all([{ dataSize: 100 }, { memcmp: { offset: 8, bytes: pool.toBase58() } }])
+    .catch(() => [])) as ChainTicketEntry[];
+
+  const { fetchPredictMarket } = await import('@/protocol/predict');
+  const markets: Record<string, MarketSummary> = {};
+  const legCount = Number(account.legCount ?? 0);
+  for (let index = 0; index < legCount; index += 1) {
+    const address = account.legs[index].market.toBase58();
+    const market = await fetchPredictMarket(address).catch(() => null);
+    if (market) markets[address] = market;
+  }
+
+  return { pool: { publicKey: pool, account }, tickets, markets };
+}
+
+
 function decodeBytes(bytes: number[] | Uint8Array): string {
   return new TextDecoder().decode(new Uint8Array(bytes)).replace(/\0+$/g, '');
 }

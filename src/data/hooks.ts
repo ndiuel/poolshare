@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useDemoStore } from '@/data/demoState';
 import { allPoolViews, findPoolView, type PoolView } from '@/data/selectors';
 import { useChainPools, useOnChain } from '@/data/chainHooks';
+import { fetchChainPool, mapChainView } from '@/chain/poolshare';
 import { useSettings } from '@/state/settings';
 import { useNow } from '@/lib/time';
 import { useActiveWallet } from '@/wallet/useActiveWallet';
@@ -69,18 +70,49 @@ export function usePoolView(poolId: string | undefined): {
   const now = useNow(1000);
   const onChain = useOnChain();
   const chain = useChainPools(onChain);
+
+  const snapshotView = useMemo(() => {
+    if (!poolId || !onChain) return null;
+    return chain.views.find((entry) => entry.pool.id === poolId) ?? null;
+  }, [poolId, onChain, chain.views]);
+
+  // A pool created a moment ago is not in the cached snapshot yet. Read that
+  // one pool directly so the page lands on it instead of waiting for a scan.
+  const single = useQuery({
+    queryKey: ['chain', 'pool', poolId],
+    queryFn: () => fetchChainPool(poolId!),
+    enabled: onChain && Boolean(poolId) && !snapshotView,
+    staleTime: 15_000,
+    retry: 1,
+  });
+
   const view = useMemo(() => {
     if (!poolId) return null;
-    if (onChain) return chain.views.find((entry) => entry.pool.id === poolId) ?? null;
-    return findPoolView(state, poolId, address, now);
-  }, [state, poolId, address, now, onChain, chain.views]);
+    if (!onChain) return findPoolView(state, poolId, address, now);
+    if (snapshotView) return snapshotView;
+    if (single.data) {
+      return mapChainView(
+        single.data.pool,
+        single.data.tickets,
+        single.data.markets,
+        address,
+        now,
+      );
+    }
+    return null;
+  }, [state, poolId, address, now, onChain, snapshotView, single.data]);
+
+  const loading = onChain
+    ? chain.isLoading ||
+      chain.isFetching ||
+      (!snapshotView && (single.isLoading || single.isFetching))
+    : false;
+
   return {
     view,
     now,
     wallet: address,
-    // Include background refetches: after publishing, the cached snapshot does
-    // not contain the new pool yet, and a bare `isLoading` would flash NotFound.
-    loading: onChain ? chain.isLoading || chain.isFetching : false,
+    loading,
   };
 }
 
