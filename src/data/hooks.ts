@@ -78,7 +78,9 @@ export function usePoolView(poolId: string | undefined): {
     view,
     now,
     wallet: address,
-    loading: onChain ? chain.isLoading : false,
+    // Include background refetches: after publishing, the cached snapshot does
+    // not contain the new pool yet, and a bare `isLoading` would flash NotFound.
+    loading: onChain ? chain.isLoading || chain.isFetching : false,
   };
 }
 

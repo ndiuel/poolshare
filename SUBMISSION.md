@@ -98,9 +98,8 @@ adapter · `@pm-amm/sdk` · Anchor 0.31 · OrbitFlare RPC (server-side proxy).
 
 ## Links
 
-- Live demo: _add deployed URL_
+- Live demo: https://poolshare-gules.vercel.app/
 - Repo: https://github.com/ndiuel/poolshare
-- Demo video: _add 2–3 minute video_
 - Program (devnet): `2F6Q2ubyr6a2cKdRRTUr36MAtzC7ikXfpfz5eUqzZSTa`
 - Lifecycle pool (create → join → finalize → claim):
   `5d5yZ4aVt7bKhx8ajYv9JdiB6PMJuEPuLmj32PqE8XdH`

@@ -208,7 +208,7 @@ export function PoolDetail() {
       </div>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* outcome banner */}
           {settled ? (
             <Panel className="overflow-hidden">
@@ -379,7 +379,7 @@ export function PoolDetail() {
         </div>
 
         {/* sidebar */}
-        <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           <Panel className="overflow-hidden">
             <div className="border-b border-[var(--color-line)] px-5 py-3">
               <div className="flex items-center justify-between">

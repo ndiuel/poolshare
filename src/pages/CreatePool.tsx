@@ -480,7 +480,7 @@ export function CreatePool() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <Panel className="p-5 sm:p-6">
+        <Panel className="min-w-0 p-5 sm:p-6">
           {step === 0 ? (
             <div className="space-y-5">
               <div>
@@ -867,7 +867,7 @@ export function CreatePool() {
           </div>
         </Panel>
 
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <PreviewCard
             name={name}
             description={description}
