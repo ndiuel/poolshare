@@ -228,7 +228,6 @@ export function usePoolActions() {
       const addresses = view.tickets
         .filter((ticket) => ticket.address && !ticket.finalized)
         .map((ticket) => ticket.address!);
-      if (addresses.length === 0) return { ok: true };
       try {
         await finalizeChainTickets(connection, walletCtx, view.pool.id, addresses);
         invalidate();

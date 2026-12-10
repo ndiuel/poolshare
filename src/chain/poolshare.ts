@@ -753,6 +753,9 @@ export async function finalizeChainTickets(
   for (let index = 0; index < ticketAddresses.length; index += 10) {
     batches.push(ticketAddresses.slice(index, index + 10));
   }
+  // A pool with no tickets still has to be finalized: the program moves it to
+  // Settled when `finalized_tickets == ticket_count`, which is 0 == 0 here.
+  if (batches.length === 0) batches.push([]);
   for (const batch of batches) {
     await sendTx(
       connection,

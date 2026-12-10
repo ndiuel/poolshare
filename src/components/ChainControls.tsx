@@ -77,7 +77,9 @@ export function ChainControls({ view }: { view: PoolView }) {
       {allResolved ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] pt-3">
           <span className="text-[11px] text-[var(--color-muted)]">
-            {finalized}/{view.filled} tickets finalized
+            {view.filled === 0
+              ? 'No tickets — finalize to settle the pool'
+              : `${finalized}/${view.filled} tickets finalized`}
           </span>
           {view.status !== 'SETTLED' ? (
             <Button
