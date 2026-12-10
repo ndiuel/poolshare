@@ -100,7 +100,7 @@ export function BrowsePools() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search pools or markets"
-            className="ps-input h-[42px] pl-9 text-[13px]"
+            className="ps-input h-[42px] py-0 pl-9 text-[13px]"
             aria-label="Search pools"
           />
         </div>
@@ -110,7 +110,7 @@ export function BrowsePools() {
             value={sort}
             onChange={(event) => setSort(event.target.value as Sort)}
             aria-label="Sort pools"
-            className="h-[42px] w-full text-[13px]"
+            className="h-[42px] w-full py-0 text-[13px]"
           >
             <option value="closing">Closing soon</option>
             <option value="pot">Biggest pot</option>

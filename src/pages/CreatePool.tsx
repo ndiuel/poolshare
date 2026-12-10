@@ -541,7 +541,7 @@ export function CreatePool() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search questions or categories"
-                  className="ps-input h-[42px] pl-9 text-[13px]"
+                  className="ps-input h-[42px] py-0 pl-9 text-[13px]"
                   aria-label="Search markets"
                 />
               </div>
