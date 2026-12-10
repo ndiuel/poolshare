@@ -124,6 +124,16 @@ export interface ChainSnapshot {
   markets: Record<string, MarketSummary>;
 }
 
+/**
+ * Devnet pools from early development. Hidden from the board, leaderboard and
+ * My pools so the demo only shows real product data; a direct link still works.
+ */
+const HIDDEN_POOLS = new Set([
+  'D3E5EDAKjT86SsAT5VSRkim9mitBQkFcQSRmsmDcgPH4',
+  'pcy8nu2HbyqRK8vEdYuP4c8iuZtqL74gCGp1skUqZXb',
+  'DmTjZzumrXYvwKe5t1FEsKjfWGNQTjwLxFKN3KUovTkA',
+]);
+
 export async function fetchChainConfig(): Promise<Record<string, any> | null> {
   if (!PROGRAM_ID) return null;
   return readProgram().account.config.fetchNullable(configPda()) as Promise<
@@ -152,9 +162,11 @@ export async function fetchChainSnapshot(): Promise<ChainSnapshot> {
 
   // The program does not pin the collateral mint yet, so ignore pools backed by
   // anything other than USDC instead of displaying them as dollar pools.
-  const pools = allPools.filter(({ account }) =>
-    (account.collateralMint as PublicKey).equals(USDC_MINT),
-  );
+  const pools = allPools
+    .filter(({ account }) =>
+      (account.collateralMint as PublicKey).equals(USDC_MINT),
+    )
+    .filter(({ publicKey }) => !HIDDEN_POOLS.has(publicKey.toBase58()));
 
   let config: Record<string, any> | null = null;
   try {
